@@ -68,6 +68,22 @@ body {
   line-height: 1.5;
 }
 
+.options-link {
+  display: inline-block;
+  margin-top: 1.25rem;
+  padding: 0.6rem 1.25rem;
+  border-radius: 8px;
+  background: var(--color-primary);
+  color: #ffffff;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.options-link:hover {
+  background: var(--color-primary-hover);
+}
+
 @keyframes spin {
   to {
     transform: rotate(360deg);

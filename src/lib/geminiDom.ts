@@ -12,12 +12,24 @@ const TITLE_SELECTORS = [
   "h3"
 ] as const
 
+// Specific sidebar hosts, newest Gemini layout first. These are safe to use
+// as-is because each one wraps the whole side navigation.
 const SIDEBAR_ROOT_SELECTORS = [
+  "side-navigation-content",
+  "side-navigation-v2",
   '[data-test-id="side-nav"]',
-  '[role="navigation"]',
   "side-navigation",
-  "nav"
+  "bard-sidenav",
+  "mat-sidenav"
 ] as const
+
+// Generic landmarks. Gemini renders several `role="navigation"` lists inside
+// the sidebar (the first one only holds the "New chat" button), so a match
+// here is only a starting point for locating the real sidebar root.
+const GENERIC_NAVIGATION_SELECTOR = '[role="navigation"], nav'
+
+const SIDEBAR_HISTORY_MARKER_SELECTOR =
+  '.chat-history, infinite-scroller, [data-test-id="conversation"]'
 
 const SCROLL_CONTAINER_SELECTORS = [
   "infinite-scroller.chat-history",
@@ -89,7 +101,24 @@ const getSidebarRoot = (): Element | null => {
     const element = document.querySelector(selector)
     if (element) return element
   }
-  return null
+
+  const landmark = document.querySelector(GENERIC_NAVIGATION_SELECTOR)
+  if (!landmark) return null
+
+  // Climb from the landmark to the nearest ancestor that also contains the
+  // chat history, so a small action list is never mistaken for the sidebar.
+  let current: Element | null = landmark
+  while (current && current !== document.body) {
+    if (
+      current.matches(SIDEBAR_HISTORY_MARKER_SELECTOR) ||
+      current.querySelector(SIDEBAR_HISTORY_MARKER_SELECTOR)
+    ) {
+      return current
+    }
+    current = current.parentElement
+  }
+
+  return landmark
 }
 
 export const queryConversationElements = (): HTMLElement[] => {
@@ -431,7 +460,15 @@ const RECENTS_SECTION_SELECTORS = [
   ".chat-history-list",
   '[data-test-id="conversation-list"]',
   '[data-test-id="recent-conversations"]',
-  '[data-test-id*="recent"]',
+  '[data-test-id*="recent"]'
+] as const
+
+// Last-resort anchors, used only when no recents/notebooks section exists.
+// The history block sits inside the sidebar scroller, below the top action
+// lists, so inserting before it keeps the widget in the scrollable area. The
+// scroller itself can carry the `chat-history` class too, hence the `:not`.
+const CHAT_HISTORY_FALLBACK_SELECTORS = [
+  ".chat-history:not(infinite-scroller)",
   "infinite-scroller.chat-history"
 ] as const
 
@@ -555,6 +592,16 @@ export const findFolderWidgetInjectionPoint = (): FolderWidgetInjectionPoint | n
   const notebooksSection = findNotebooksSectionContainer()
   if (notebooksSection) {
     return { element: notebooksSection, position: "after" }
+  }
+
+  const sidebar = getSidebarRoot()
+  if (!sidebar) return null
+
+  for (const selector of CHAT_HISTORY_FALLBACK_SELECTORS) {
+    const history = sidebar.querySelector(selector)
+    if (history) {
+      return { element: history, position: "before" }
+    }
   }
 
   return null
