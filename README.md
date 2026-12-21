@@ -32,11 +32,12 @@
 
 Stop losing important threads. Gemfolders is a browser extension that brings structure to your Google Gemini workflow with native folders, instant search, and bookmarks — all directly inside Gemini's sidebar.
 
-## 🛠️ What's New in v2.0.4
+## 🛠️ What's New in v2.0.7
 
-- **Accounts are back** — Sign in with Google or a Magic Link from the Account tab to sync your folders and bookmarks across devices.
-- **Free and Pro plans are back** — Signing in for free doubles your limits, and Pro removes them. Your existing folders and bookmarks are always kept.
-- **Reliability and performance improvements.**
+- **Google sign-in works again** — Signing in with Google no longer fails with "Failed to authenticate with Google".
+- **No stray scrollbar** — The side panel no longer shows a horizontal scrollbar.
+- **Calmer folder button** — The folder button on a chat uses the same neutral color as the bookmark button, and fills in when the chat is in a folder.
+- **Clearer wording** — Taking a chat out of a folder now says "Remove" instead of "Delete". The chat itself is never deleted.
 
 ## ✨ Features
 
@@ -96,11 +97,34 @@ To set up a local development environment:
    - Click "Load unpacked" and select the `build/chrome-mv3-dev` directory
    - Changes will hot-reload automatically
 
-5. **Feature Flags**
+5. **Edge and Firefox builds**
+
+   ```bash
+   pnpm build:chrome    # build/chrome-mv3-prod (same as pnpm build)
+   pnpm build:edge      # build/edge-mv3-prod
+   pnpm build:firefox   # build/firefox-mv3-prod (drops oauth2 and externally_connectable)
+   pnpm package:all     # builds all three and writes build/<target>-mv3-prod.zip
+   ```
+
+   - Load the Edge build from `edge://extensions` ("Load unpacked").
+   - Load the Firefox build from `about:debugging#/runtime/this-firefox` ("Load Temporary Add-on", pick `manifest.json`).
+   - Google sign-in on Edge and Firefox uses `identity.launchWebAuthFlow` and needs `PLASMO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (a Google "Web application" OAuth client whose authorized redirect URIs include the value of `chrome.identity.getRedirectURL()` for that browser). Without it, those builds hide the Google button and offer the email link only. Chrome keeps using `getAuthToken` and `manifest.oauth2`.
+
+6. **Feature Flags**
 
    `src/lib/featureFlags.ts` has two switches you can turn off if Supabase is unavailable:
    - `AUTH_ENABLED` — shows the Account tab (sign-in and sync)
    - `PAYWALL_ENABLED` — enforces plan limits and shows upgrade prompts
+
+6. **Supabase Edge Functions**
+
+   The functions live in `supabase/functions`. Deploy them with the Supabase CLI:
+
+   ```bash
+   supabase functions deploy google-auth --project-ref <your-project-ref>
+   ```
+
+   `supabase/config.toml` turns off JWT verification for `google-auth`, because the extension calls it before the user has a session.
 
 ## 🧱 Tech Stack
 

@@ -68,3 +68,39 @@ export const saveSettings = (settings: Settings): Promise<void> => {
     })
   })
 }
+
+export const getLanguageFromLocale = (
+  locale: string | undefined
+): Settings["language"] | undefined => {
+  const language = locale?.toLowerCase().split(/[-_]/)[0]
+  return language === "en" || language === "es" || language === "de" || language === "tr"
+    ? language
+    : undefined
+}
+
+/**
+ * Language for extension pages outside Gemini (welcome, what's new): the
+ * stored choice if the user picked one, otherwise the browser language.
+ */
+export const resolvePageLanguage = (
+  stored: Partial<Settings> | undefined,
+  browserLocale: string | undefined
+): Settings["language"] => {
+  if (stored?.languagePreferenceSet && stored.language) {
+    return getLanguageFromLocale(stored.language) ?? "en"
+  }
+  return getLanguageFromLocale(browserLocale) ?? "en"
+}
+
+/** Reads stored settings and resolves the page language. */
+export const getPageLanguage = (): Promise<Settings["language"]> =>
+  new Promise((resolve) => {
+    const browserLocale = globalThis.navigator?.language
+    try {
+      chrome.storage.local.get([SETTINGS_KEY], (result) => {
+        resolve(resolvePageLanguage(result?.[SETTINGS_KEY], browserLocale))
+      })
+    } catch {
+      resolve(resolvePageLanguage(undefined, browserLocale))
+    }
+  })

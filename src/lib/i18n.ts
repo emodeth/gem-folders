@@ -1,6 +1,7 @@
-import { useCallback } from "react"
+import { useCallback, useEffect, useState } from "react"
 
 import { useSettings } from "~context/SettingsContext"
+import { getLanguageFromLocale, getPageLanguage } from "~lib/settings"
 
 export type Language = "en" | "es" | "de" | "tr"
 
@@ -57,6 +58,7 @@ const en = {
   addToFolder: "Add to folder",
   rename: "Rename",
   delete: "Delete",
+  remove: "Remove",
   addSubfolder: "Add subfolder",
   addChat: "Add chat",
   changeColor: "Change color",
@@ -235,7 +237,34 @@ const en = {
   exportUserLabel: "You",
   exportModelLabel: "Gemini",
   paywallHeadlineExport: "Export full chats with Pro",
-  proBadge: "Pro"
+  proBadge: "Pro",
+  welcomeTitle: "Welcome to Gemfolders",
+  welcomeSubtitle: "Organize your Gemini chats into folders, bookmark the ones that matter and find anything in seconds.",
+  welcomeStepsTitle: "Get started in 3 steps",
+  welcomeStep1Title: "Create a folder",
+  welcomeStep1Body: "Open Gemini, click the Gemfolders button and create your first folder.",
+  welcomeStep2Title: "Add a chat",
+  welcomeStep2Body: "Use \"Add to folder\" from a chat's menu, or drag a chat into a folder.",
+  welcomeStep3Title: "Search and bookmark",
+  welcomeStep3Body: "Bookmark important chats and search across your folders to find them fast.",
+  welcomeOpenGemini: "Open Gemini",
+  welcomeWatchDemo: "See how it works",
+  welcomeMediaCaption: "Watch a short demo on gemfolders.com",
+  welcomeFooter: "You can change the language and other options any time in Gemfolders settings.",
+  whatsNewTitle: "What's new in Gemfolders",
+  whatsNewBody: "Gemfolders was updated. See the latest improvements and fixes on our website.",
+  whatsNewSeeChangelog: "See what's new",
+  createFirstFolder: "Create your first folder",
+  createFirstFolderHelp: "Folders keep your Gemini chats tidy. Start with one for a project or topic.",
+  googleWebAuthUnavailable: "Google sign-in isn't available in this browser yet. Sign in with an email link from the Account tab in the Gemfolders sidebar instead.",
+  magicRecommended: "Recommended for this browser",
+  orSignInWithGoogle: "Or sign in with Google",
+  upgradeTitle: "Upgrade Gemfolders",
+  upgradeSubtitle: "Unlimited folders, bookmarks and more. Payment opens in a new tab.",
+  upgradeLifetime: "Lifetime: $29.99 one-time",
+  upgradeMonthly: "Monthly: $3.99 per month",
+  upgradeSignInFirst: "Sign in to Gemfolders first: open Gemini, click the Gemfolders button and use the Account tab. Then come back here.",
+  upgradeLink: "Upgrade to Pro",
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -283,6 +312,7 @@ const es: Dictionary = {
   addToFolder: "Añadir a carpeta",
   rename: "Renombrar",
   delete: "Eliminar",
+  remove: "Quitar",
   addSubfolder: "Añadir subcarpeta",
   addChat: "Añadir chat",
   changeColor: "Cambiar color",
@@ -461,7 +491,34 @@ const es: Dictionary = {
   exportUserLabel: "Tú",
   exportModelLabel: "Gemini",
   paywallHeadlineExport: "Exporta chats completos con Pro",
-  proBadge: "Pro"
+  proBadge: "Pro",
+  welcomeTitle: "Te damos la bienvenida a Gemfolders",
+  welcomeSubtitle: "Organiza tus chats de Gemini en carpetas, guarda los importantes en marcadores y encuentra cualquier cosa en segundos.",
+  welcomeStepsTitle: "Empieza en 3 pasos",
+  welcomeStep1Title: "Crea una carpeta",
+  welcomeStep1Body: "Abre Gemini, haz clic en el botón de Gemfolders y crea tu primera carpeta.",
+  welcomeStep2Title: "Añade un chat",
+  welcomeStep2Body: "Usa \"Añadir a carpeta\" en el menú de un chat o arrastra un chat a una carpeta.",
+  welcomeStep3Title: "Busca y guarda en marcadores",
+  welcomeStep3Body: "Guarda los chats importantes en marcadores y busca en tus carpetas para encontrarlos rápido.",
+  welcomeOpenGemini: "Abrir Gemini",
+  welcomeWatchDemo: "Mira cómo funciona",
+  welcomeMediaCaption: "Mira una breve demostración en gemfolders.com",
+  welcomeFooter: "Puedes cambiar el idioma y otras opciones cuando quieras en los ajustes de Gemfolders.",
+  whatsNewTitle: "Novedades de Gemfolders",
+  whatsNewBody: "Gemfolders se ha actualizado. Consulta las últimas mejoras y correcciones en nuestro sitio web.",
+  whatsNewSeeChangelog: "Ver novedades",
+  createFirstFolder: "Crea tu primera carpeta",
+  createFirstFolderHelp: "Las carpetas mantienen ordenados tus chats de Gemini. Empieza con una para un proyecto o tema.",
+  googleWebAuthUnavailable: "El inicio de sesión con Google aún no está disponible en este navegador. Inicia sesión con un enlace por correo desde la pestaña Cuenta de la barra lateral de Gemfolders.",
+  magicRecommended: "Recomendado para este navegador",
+  orSignInWithGoogle: "O inicia sesión con Google",
+  upgradeTitle: "Mejora Gemfolders",
+  upgradeSubtitle: "Carpetas ilimitadas, marcadores y más. El pago se abre en una pestaña nueva.",
+  upgradeLifetime: "De por vida: 29,99 $ pago único",
+  upgradeMonthly: "Mensual: 3,99 $ al mes",
+  upgradeSignInFirst: "Primero inicia sesión en Gemfolders: abre Gemini, haz clic en el botón de Gemfolders y usa la pestaña Cuenta. Luego vuelve aquí.",
+  upgradeLink: "Mejorar a Pro",
 }
 
 const de: Dictionary = {
@@ -506,6 +563,7 @@ const de: Dictionary = {
   addToFolder: "Zu Ordner hinzufügen",
   rename: "Umbenennen",
   delete: "Löschen",
+  remove: "Entfernen",
   addSubfolder: "Unterordner hinzufügen",
   addChat: "Chat hinzufügen",
   changeColor: "Farbe ändern",
@@ -685,7 +743,34 @@ const de: Dictionary = {
   exportUserLabel: "Du",
   exportModelLabel: "Gemini",
   paywallHeadlineExport: "Exportiere vollständige Chats mit Pro",
-  proBadge: "Pro"
+  proBadge: "Pro",
+  welcomeTitle: "Willkommen bei Gemfolders",
+  welcomeSubtitle: "Ordne deine Gemini-Chats in Ordnern, setze Lesezeichen für wichtige Chats und finde alles in Sekunden.",
+  welcomeStepsTitle: "In 3 Schritten loslegen",
+  welcomeStep1Title: "Ordner erstellen",
+  welcomeStep1Body: "Öffne Gemini, klicke auf die Gemfolders-Schaltfläche und erstelle deinen ersten Ordner.",
+  welcomeStep2Title: "Chat hinzufügen",
+  welcomeStep2Body: "Nutze \"Zu Ordner hinzufügen\" im Menü eines Chats oder ziehe einen Chat in einen Ordner.",
+  welcomeStep3Title: "Suchen und Lesezeichen setzen",
+  welcomeStep3Body: "Setze Lesezeichen für wichtige Chats und durchsuche deine Ordner, um sie schnell zu finden.",
+  welcomeOpenGemini: "Gemini öffnen",
+  welcomeWatchDemo: "So funktioniert es",
+  welcomeMediaCaption: "Sieh dir eine kurze Demo auf gemfolders.com an",
+  welcomeFooter: "Sprache und weitere Optionen kannst du jederzeit in den Gemfolders-Einstellungen ändern.",
+  whatsNewTitle: "Neu in Gemfolders",
+  whatsNewBody: "Gemfolders wurde aktualisiert. Die neuesten Verbesserungen und Korrekturen findest du auf unserer Website.",
+  whatsNewSeeChangelog: "Neuerungen ansehen",
+  createFirstFolder: "Erstelle deinen ersten Ordner",
+  createFirstFolderHelp: "Ordner halten deine Gemini-Chats übersichtlich. Beginne mit einem für ein Projekt oder Thema.",
+  googleWebAuthUnavailable: "Die Google-Anmeldung ist in diesem Browser noch nicht verfügbar. Melde dich stattdessen per E-Mail-Link im Tab „Konto“ der Gemfolders-Seitenleiste an.",
+  magicRecommended: "Empfohlen für diesen Browser",
+  orSignInWithGoogle: "Oder mit Google anmelden",
+  upgradeTitle: "Gemfolders upgraden",
+  upgradeSubtitle: "Unbegrenzte Ordner, Lesezeichen und mehr. Die Zahlung öffnet sich in einem neuen Tab.",
+  upgradeLifetime: "Lifetime: 29,99 $ einmalig",
+  upgradeMonthly: "Monatlich: 3,99 $ pro Monat",
+  upgradeSignInFirst: "Melde dich zuerst bei Gemfolders an: Öffne Gemini, klicke auf den Gemfolders-Button und nutze den Tab „Konto“. Komm dann hierher zurück.",
+  upgradeLink: "Auf Pro upgraden",
 }
 
 const tr: Dictionary = {
@@ -730,6 +815,7 @@ const tr: Dictionary = {
   addToFolder: "Klasöre ekle",
   rename: "Yeniden adlandır",
   delete: "Sil",
+  remove: "Kaldır",
   addSubfolder: "Alt klasör ekle",
   addChat: "Sohbet ekle",
   changeColor: "Rengi değiştir",
@@ -909,7 +995,34 @@ const tr: Dictionary = {
   exportUserLabel: "Sen",
   exportModelLabel: "Gemini",
   paywallHeadlineExport: "Pro ile sohbetlerin tamamını dışa aktar",
-  proBadge: "Pro"
+  proBadge: "Pro",
+  welcomeTitle: "Gemfolders'a hoş geldiniz",
+  welcomeSubtitle: "Gemini sohbetlerinizi klasörlerde düzenleyin, önemli olanları yer imlerine ekleyin ve her şeyi saniyeler içinde bulun.",
+  welcomeStepsTitle: "3 adımda başlayın",
+  welcomeStep1Title: "Bir klasör oluşturun",
+  welcomeStep1Body: "Gemini'yi açın, Gemfolders düğmesine tıklayın ve ilk klasörünüzü oluşturun.",
+  welcomeStep2Title: "Bir sohbet ekleyin",
+  welcomeStep2Body: "Bir sohbetin menüsünden \"Klasöre ekle\" seçeneğini kullanın veya sohbeti bir klasöre sürükleyin.",
+  welcomeStep3Title: "Arayın ve yer imlerine ekleyin",
+  welcomeStep3Body: "Önemli sohbetleri yer imlerine ekleyin ve hızlıca bulmak için klasörlerinizde arama yapın.",
+  welcomeOpenGemini: "Gemini'yi aç",
+  welcomeWatchDemo: "Nasıl çalıştığını görün",
+  welcomeMediaCaption: "gemfolders.com'da kısa bir tanıtım izleyin",
+  welcomeFooter: "Dili ve diğer seçenekleri istediğiniz zaman Gemfolders ayarlarından değiştirebilirsiniz.",
+  whatsNewTitle: "Gemfolders'taki yenilikler",
+  whatsNewBody: "Gemfolders güncellendi. En son iyileştirmeleri ve düzeltmeleri web sitemizde görün.",
+  whatsNewSeeChangelog: "Yenilikleri gör",
+  createFirstFolder: "İlk klasörünüzü oluşturun",
+  createFirstFolderHelp: "Klasörler Gemini sohbetlerinizi düzenli tutar. Bir proje veya konu için bir klasörle başlayın.",
+  googleWebAuthUnavailable: "Google ile oturum açma bu tarayıcıda henüz kullanılamıyor. Bunun yerine Gemfolders kenar çubuğundaki Hesap sekmesinden e-posta bağlantısıyla oturum açın.",
+  magicRecommended: "Bu tarayıcı için önerilir",
+  orSignInWithGoogle: "Veya Google ile oturum açın",
+  upgradeTitle: "Gemfolders'ı yükseltin",
+  upgradeSubtitle: "Sınırsız klasör, yer imi ve daha fazlası. Ödeme yeni bir sekmede açılır.",
+  upgradeLifetime: "Ömür boyu: 29,99 $ tek seferlik",
+  upgradeMonthly: "Aylık: ayda 3,99 $",
+  upgradeSignInFirst: "Önce Gemfolders'ta oturum açın: Gemini'yi açın, Gemfolders düğmesine tıklayın ve Hesap sekmesini kullanın. Sonra buraya geri dönün.",
+  upgradeLink: "Pro'ya yükselt",
 }
 
 const dictionaries: Record<Language, Dictionary> = { en, es, de, tr }
@@ -924,6 +1037,35 @@ export const translate = (
     value = value.replaceAll(`{{${name}}}`, String(replacement))
   })
   return value
+}
+
+/**
+ * i18n for standalone extension pages (welcome, what's new) that run
+ * without a SettingsProvider. Uses the stored language if the user picked
+ * one, otherwise navigator.language, falling back to English.
+ */
+export const usePageI18n = () => {
+  const [language, setLanguage] = useState<Language>(
+    () => getLanguageFromLocale(globalThis.navigator?.language) ?? "en"
+  )
+
+  useEffect(() => {
+    let active = true
+    getPageLanguage().then((resolved) => {
+      if (active) setLanguage(resolved)
+    })
+    return () => {
+      active = false
+    }
+  }, [])
+
+  const t = useCallback(
+    (key: TranslationKey, variables?: Record<string, string | number>) =>
+      translate(language, key, variables),
+    [language]
+  )
+
+  return { language, t }
 }
 
 export const useI18n = () => {

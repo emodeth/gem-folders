@@ -1,14 +1,23 @@
 {
   "name": "gemfolders",
   "displayName": "Gemini Folders, Bookmarks & Search - Gemfolders: Chat Organizer",
-  "version": "2.0.5",
+  "version": "2.0.7",
   "description": "A chrome extension to organize your Gemini chats",
   "author": "Emirhan Keskin",
   "scripts": {
     "dev": "plasmo dev",
-    "build": "plasmo build",
+    "build": "plasmo build --target=chrome-mv3",
+    "build:chrome": "plasmo build --target=chrome-mv3",
+    "build:edge": "plasmo build --target=edge-mv3",
+    "build:firefox": "plasmo build --target=firefox-mv3 && node scripts/firefox-manifest.mjs build/firefox-mv3-prod/manifest.json",
     "package": "plasmo package",
-    "test": "jest"
+    "package:chrome": "pnpm build:chrome && plasmo package --target=chrome-mv3",
+    "package:edge": "pnpm build:edge && plasmo package --target=edge-mv3",
+    "package:firefox": "pnpm build:firefox && plasmo package --target=firefox-mv3",
+    "package:all": "pnpm package:chrome && pnpm package:edge && pnpm package:firefox",
+    "test": "jest",
+    "screenshots": "node scripts/screenshots/run.mjs",
+    "screenshots:test-frame": "node scripts/screenshots/frame.mjs --self-test"
   },
   "dependencies": {
     "@plasmohq/storage": "^1.15.0",
@@ -83,6 +92,16 @@
         "https://gemfolders.com/*",
         "https://www.gemfolders.com/*"
       ]
+    },
+    "overrides": {
+      "firefox": {
+        "browser_specific_settings": {
+          "gecko": {
+            "id": "gemfolders@gemfolders.com",
+            "strict_min_version": "121.0"
+          }
+        }
+      }
     }
   }
 }

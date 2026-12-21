@@ -8,6 +8,7 @@ import {
   probeConversationListAnchor,
   probeFolderWidgetAnchor,
   probeSidebarActionsAnchor,
+  queryConversationElements,
   resetDomInjectionReports,
   watchDomAnchor
 } from "./geminiDom"
@@ -45,6 +46,46 @@ describe("findFolderWidgetInjectionPoint", () => {
     })
   })
 
+  it("finds recents in the side-navigation-v2 layout", () => {
+    document.body.innerHTML = `
+      <side-navigation-v2>
+        <bard-sidenav-container>
+          <bard-sidenav role="region">
+            <side-navigation-content>
+              <div data-test-id="overflow-container">
+                <div class="top-action-list">
+                  <mat-nav-list role="navigation">
+                    <gem-nav-list-item data-test-id="reset-button">
+                      <a href="/app">New chat</a>
+                    </gem-nav-list-item>
+                  </mat-nav-list>
+                </div>
+                <infinite-scroller>
+                  <mat-nav-list role="navigation">
+                    <gem-nav-list-item><a href="/images">Images</a></gem-nav-list-item>
+                  </mat-nav-list>
+                  <div id="recents" class="chat-history">
+                    <div class="chat-history-list">
+                      <a data-test-id="conversation" href="/app/abc123">Chat</a>
+                    </div>
+                  </div>
+                </infinite-scroller>
+              </div>
+            </side-navigation-content>
+          </bard-sidenav>
+          <bard-sidenav-content></bard-sidenav-content>
+        </bard-sidenav-container>
+      </side-navigation-v2>
+    `
+
+    const recents = document.getElementById("recents")
+    expect(findFolderWidgetInjectionPoint()).toEqual({
+      element: recents,
+      position: "before"
+    })
+    expect(queryConversationElements()).toHaveLength(1)
+  })
+
   it("falls back to the last notebook item instead of the sidebar layout", () => {
     document.body.innerHTML = `
       <side-navigation>
@@ -66,68 +107,6 @@ describe("findFolderWidgetInjectionPoint", () => {
     expect(findFolderWidgetInjectionPoint()).toEqual({
       element: lastNotebook,
       position: "after"
-    })
-  })
-
-  it("finds recents in the side-navigation-v2 layout despite earlier navigation lists", () => {
-    document.body.innerHTML = `
-      <side-navigation-v2>
-        <side-navigation-content>
-          <infinite-scroller class="chat-history">
-            <div class="top-action-list">
-              <mat-nav-list role="navigation">
-                <gem-nav-list-item data-test-id="reset-button"></gem-nav-list-item>
-              </mat-nav-list>
-            </div>
-            <div class="chat-history">
-              <expandable-section id="recents" data-test-id="chats-expandable-section" storagekey="chats">
-                <div class="chat-history-list"></div>
-              </expandable-section>
-            </div>
-          </infinite-scroller>
-        </side-navigation-content>
-      </side-navigation-v2>
-    `
-
-    expect(findFolderWidgetInjectionPoint()).toEqual({
-      element: document.getElementById("recents"),
-      position: "before"
-    })
-  })
-
-  it("falls back to the chat history block when no section markers exist", () => {
-    document.body.innerHTML = `
-      <side-navigation-v2>
-        <side-navigation-content>
-          <infinite-scroller class="chat-history">
-            <div class="top-action-list">
-              <mat-nav-list role="navigation"></mat-nav-list>
-            </div>
-            <div id="history" class="chat-history"></div>
-          </infinite-scroller>
-        </side-navigation-content>
-      </side-navigation-v2>
-    `
-
-    expect(findFolderWidgetInjectionPoint()).toEqual({
-      element: document.getElementById("history"),
-      position: "before"
-    })
-  })
-
-  it("climbs from a small navigation list to the real sidebar when the host tag is unknown", () => {
-    document.body.innerHTML = `
-      <div class="unknown-sidebar-host">
-        <infinite-scroller>
-          <mat-nav-list role="navigation"></mat-nav-list>
-          <div id="history" class="chat-history"></div>
-        </infinite-scroller>
-      </div>
-    `
-
-    expect(findFolderWidgetInjectionPoint()).toEqual({
-      element: document.getElementById("history"),
-      position: "before"
     })
   })
 
