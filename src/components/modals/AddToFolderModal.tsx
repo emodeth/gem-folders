@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from "react";
 import toast from "react-hot-toast";
-import { X, FolderPlus } from "lucide-react";
+import { FolderPlus } from "lucide-react";
 import { useModal } from "~context/ModalContext";
 import { useFolder } from "~context/FolderContext";
 import { useTierLimits } from "~context/TierLimitsContext";
@@ -10,6 +10,7 @@ import { Input } from "../ui/Input";
 import { Button } from "../ui/Button";
 import { truncateText } from "~lib/utils";
 import Tooltip from "../Tooltip";
+import { ModalCard, ModalHeader } from "./ModalShell";
 import { useI18n } from "~lib/i18n";
 
 interface AddToFolderItemProps {
@@ -28,18 +29,18 @@ const AddToFolderItem: React.FC<AddToFolderItemProps> = ({
 
   return (
     <div
-      className="organizer-group organizer-flex organizer-items-center organizer-justify-between organizer-px-3 organizer-py-2 organizer-cursor-pointer organizer-rounded-md organizer-transition-shadow organizer-mb-1.5 hover:organizer-shadow-md organizer-h-8"
+      className="organizer-group organizer-flex organizer-items-center organizer-justify-between organizer-px-2 organizer-cursor-pointer organizer-rounded-md organizer-transition-opacity organizer-mb-1 hover:organizer-opacity-90 organizer-h-7"
       style={{ backgroundColor: bgColor }}
       onClick={() => onSelect(folder.id)}
     >
       <span
-        className="organizer-text-sm organizer-font-medium organizer-truncate organizer-text-text-folder group-hover:organizer-text-text-folder-hover organizer-transition-colors"
+        className="organizer-text-sm organizer-font-semibold organizer-truncate organizer-text-text-folder group-hover:organizer-text-text-folder-hover organizer-transition-colors"
         style={{ color: textColor }}
       >
         {folder.name}
       </span>
       <span
-        className="organizer-text-xs organizer-opacity-80 organizer-font-semibold organizer-text-text-folder group-hover:organizer-text-text-folder-hover organizer-transition-colors"
+        className="organizer-text-xs organizer-shrink-0 organizer-ml-2 organizer-font-semibold organizer-text-text-folder group-hover:organizer-text-text-folder-hover organizer-transition-colors"
         style={{ color: textColor }}
       >
         {itemCount} {t(itemCount === 1 ? "item" : "items")}
@@ -127,52 +128,45 @@ const AddToFolderModal: React.FC = () => {
   };
 
   return (
-    <div
-      className="organizer-w-[520px] organizer-min-h-[600px] organizer-bg-bg-surface organizer-rounded-lg organizer-shadow-2xl organizer-overflow-hidden organizer-flex organizer-flex-col"
+    <ModalCard
+      className="organizer-w-[400px] organizer-flex organizer-flex-col"
       style={{ maxHeight: "70vh" }}
-      onClick={(e) => e.stopPropagation()}
     >
-      <div className="organizer-flex organizer-items-center organizer-justify-between organizer-px-4 organizer-py-3">
-        <div className="organizer-flex organizer-items-center organizer-gap-2 organizer-overflow-hidden">
-          <FolderPlus size={18} className="organizer-text-text-secondary organizer-flex-shrink-0" />
-          <span className="organizer-text-[13px] organizer-font-medium organizer-text-text-primary organizer-truncate">
+      <ModalHeader
+        icon={<FolderPlus size={16} />}
+        title={
+          <>
             {t("addToFolder")}: "{chatTitle || t("untitledChat")}"
-          </span>
-        </div>
-        <button
-          className="organizer-text-text-secondary hover:organizer-text-text-primary organizer-transition-colors"
-          onClick={onClose}
-        >
-          <X size={18} />
-        </button>
-      </div>
+          </>
+        }
+        onClose={onClose}
+      />
 
-      <div className="organizer-px-4 organizer-py-3">
-        <div className="organizer-relative">
+      <div className="organizer-px-4 organizer-pb-3">
+        <div className="organizer-flex organizer-items-center organizer-gap-2">
           <Input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("filterFolders")}
             variant="ghost"
+            size="sm"
             autoFocus={!showCreateForm}
           />
-        </div>
-        <div className="organizer-flex organizer-items-center organizer-justify-end organizer-mt-2">
-          <Tooltip text={t("createFolder")} position="left">
+          <Tooltip text={t("createFolder")} position="top" align="end">
             <Button
               variant="icon"
               onClick={handleToggleCreateForm}
-              className="organizer-text-text-secondary hover:organizer-text-text-folder-hover"
+              className="organizer-shrink-0 organizer-text-text-secondary hover:organizer-text-text-folder-hover"
             >
-              <FolderPlus size={18} />
+              <FolderPlus size={16} />
             </Button>
           </Tooltip>
         </div>
 
         {showCreateForm && (
-          <div className="organizer-mt-2 organizer-bg-bg-input organizer-rounded-lg organizer-p-4">
-            <h3 className="organizer-text-text-primary organizer-font-medium organizer-mb-3 organizer-text-sm">
+          <div className="organizer-mt-2 organizer-bg-bg-input organizer-rounded-lg organizer-p-3">
+            <h3 className="organizer-text-text-primary organizer-font-medium organizer-mb-2 organizer-text-sm">
               {t("enterFolderName")}
             </h3>
             <form onSubmit={handleCreateSubmit}>
@@ -181,13 +175,14 @@ const AddToFolderModal: React.FC = () => {
                 placeholder={t("newFolder")}
                 value={folderName}
                 onChange={(e) => setFolderName(e.target.value)}
-                variant="secondary"
-                className="organizer-mb-3 organizer-rounded-lg"
+                variant="default"
+                size="sm"
+                className="organizer-mb-2"
                 autoFocus
               />
               <Button
                 type="submit"
-                className="organizer-w-full organizer-font-medium organizer-py-2 organizer-text-sm"
+                className="organizer-w-full"
               >
                 {t("addFolder")}
               </Button>
@@ -196,7 +191,7 @@ const AddToFolderModal: React.FC = () => {
         )}
       </div>
 
-      <div className="organizer-flex-1 organizer-overflow-y-auto organizer-px-4 organizer-pb-4 organizer-min-h-[200px] organizer-max-h-[300px]">
+      <div className="organizer-flex-1 organizer-overflow-y-auto organizer-px-4 organizer-pb-3 organizer-min-h-[160px] organizer-max-h-[300px]">
         {filteredFolders.length === 0 ? (
           <div className="organizer-text-center organizer-py-8">
             <p className="organizer-text-text-secondary organizer-text-sm">
@@ -213,7 +208,7 @@ const AddToFolderModal: React.FC = () => {
           ))
         )}
       </div>
-    </div>
+    </ModalCard>
   );
 };
 

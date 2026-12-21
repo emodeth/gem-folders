@@ -1,11 +1,12 @@
 import React, { useState, useMemo } from "react";
 import toast from "react-hot-toast";
-import { X, MessageSquareText } from "lucide-react";
+import { MessageSquareText } from "lucide-react";
 import { useModal } from "~context/ModalContext";
 import { useFolder } from "~context/FolderContext";
 import type { Folder as FolderType } from "~lib/storage";
 import MoveChatModalItem from "./MoveChatModalItem";
 import { Input } from "../ui/Input";
+import { ModalCard, ModalHeader } from "./ModalShell";
 import { truncateText } from "~lib/utils";
 import { useI18n } from "~lib/i18n";
 
@@ -53,27 +54,17 @@ const MoveChatModal: React.FC = () => {
   };
 
   return (
-    <div
-      className="organizer-w-[520px] organizer-min-h-[600px] organizer-bg-bg-surface organizer-rounded-lg organizer-shadow-2xl organizer-overflow-hidden organizer-flex organizer-flex-col"
+    <ModalCard
+      className="organizer-w-[400px] organizer-flex organizer-flex-col"
       style={{ maxHeight: "70vh" }}
-      onClick={(e) => e.stopPropagation()}
     >
-      <div className="organizer-flex organizer-items-center organizer-justify-between organizer-px-4 organizer-py-3">
-        <div className="organizer-flex organizer-items-center organizer-gap-2 organizer-overflow-hidden">
-          <MessageSquareText size={18} className="organizer-text-text-secondary organizer-flex-shrink-0" />
-          <span className="organizer-text-[13px] organizer-font-medium organizer-text-text-primary organizer-truncate">
-            {t("moveTo", { name: chatName })}
-          </span>
-        </div>
-        <button
-          className="organizer-text-text-secondary hover:organizer-text-text-primary organizer-transition-colors"
-          onClick={onClose}
-        >
-          <X size={18} />
-        </button>
-      </div>
+      <ModalHeader
+        icon={<MessageSquareText size={16} />}
+        title={t("moveTo", { name: chatName })}
+        onClose={onClose}
+      />
 
-      <div className="organizer-px-4 organizer-py-3">
+      <div className="organizer-px-4 organizer-pb-3">
         <div className="organizer-relative">
           <Input
             type="text"
@@ -81,12 +72,13 @@ const MoveChatModal: React.FC = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={t("filterFolders")}
             variant="ghost"
+            size="sm"
             autoFocus
           />
         </div>
       </div>
 
-      <div className="organizer-flex-1 organizer-overflow-y-auto organizer-px-4 organizer-pb-4 organizer-min-h-[200px] organizer-max-h-[300px]">
+      <div className="organizer-flex-1 organizer-overflow-y-auto organizer-px-4 organizer-pb-3 organizer-min-h-[160px] organizer-max-h-[300px]">
         {filteredFolders.length === 0 ? (
           <div className="organizer-text-center organizer-py-8">
             <p className="organizer-text-text-secondary organizer-text-sm">
@@ -103,7 +95,7 @@ const MoveChatModal: React.FC = () => {
           ))
         )}
       </div>
-    </div>
+    </ModalCard>
   );
 };
 

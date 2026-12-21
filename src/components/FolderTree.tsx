@@ -8,6 +8,9 @@ import { useFolder } from "../context/FolderContext";
 import type { Folder } from "~lib/storage";
 import { truncateText } from "~lib/utils";
 
+// Matches the row pitch of Gemini's own sidebar items.
+const ROW_HEIGHT = 32;
+
 interface FolderTreeProps {
   searchTerm?: string;
   folders?: Folder[];
@@ -152,7 +155,7 @@ const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: Folde
   const treeHeight = React.useMemo(() => {
     if (!filteredFolders) return 0;
     const visibleCount = countVisibleNodes(filteredFolders, effectiveExpandedIds);
-    return Math.max(visibleCount * 36, 36);
+    return Math.max(visibleCount * ROW_HEIGHT, ROW_HEIGHT);
   }, [filteredFolders, effectiveExpandedIds]);
 
   const handleToggle = (id: string) => {
@@ -174,16 +177,16 @@ const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: Folde
   }
 
   if (folders.length === 0) {
-    return <EmptyFolders />;
+    return <EmptyFolders showCreateAction />;
   }
 
   return (
     <div style={{ position: 'relative' }} className="organizer-h-full" id="gemfolders-folder-tree">
       <Tree
-        className="organizer-overflow-x-hidden"
+        className="gemfolders-tree organizer-overflow-x-hidden"
         width={"100%"}
         height={treeHeight}
-        rowHeight={36}
+        rowHeight={ROW_HEIGHT}
         data={filteredFolders}
         onCreate={handleCreate}
         onMove={handleMove}

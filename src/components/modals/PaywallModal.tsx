@@ -18,7 +18,7 @@ const PaywallModal: React.FC = () => {
   };
 
   return (
-    <div className="organizer-w-[500px] organizer-bg-bg-surface organizer-rounded-md organizer-text-text-primary organizer-relative organizer-shadow-2xl organizer-border organizer-border-border-default">
+    <div className="organizer-w-[500px] organizer-text-text-primary organizer-relative organizer-bg-bg-popover organizer-rounded-xl organizer-border organizer-border-border-subtle organizer-shadow-popover">
       <div className="organizer-flex organizer-justify-between organizer-items-center organizer-p-4 organizer-pb-2">
         <h2 className="organizer-text-lg organizer-font-bold">Purchase Gemfolders</h2>
         <button

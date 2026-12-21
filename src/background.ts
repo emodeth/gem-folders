@@ -1,9 +1,9 @@
 import {
-  ensureInstallId,
   identifyUser,
   initAnalyticsBackground,
   trackBackground
 } from "~lib/analyticsBackground"
+import { handleInstalled, refreshUninstallUrl } from "~lib/installFlow"
 import { supabase } from "~lib/supabase"
 import { buildCheckoutUrl, POLAR_CHECKOUT_LINKS } from "~types/subscription"
 
@@ -22,18 +22,13 @@ const GOOGLE_AUTH_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/google-auth`
 
 initAnalyticsBackground()
 
-chrome.runtime.onInstalled.addListener(async (details) => {
-  await ensureInstallId()
-  if (details.reason === "install") {
-    await trackBackground("extension_installed")
-  } else if (details.reason === "update") {
-    const major = Number.parseInt(details.previousVersion || "", 10)
-    await trackBackground(
-      "extension_updated",
-      Number.isFinite(major) ? { from_version_major: major } : {}
-    )
-  }
+chrome.runtime.onInstalled.addListener((details) => {
+  void handleInstalled(details)
 })
+
+// Refresh the uninstall URL on every service-worker start so the
+// days-since-install value stays roughly current.
+void refreshUninstallUrl()
 
 // Sign in With Google
 

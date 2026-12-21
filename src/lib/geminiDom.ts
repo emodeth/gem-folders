@@ -15,24 +15,19 @@ const TITLE_SELECTORS = [
   "h3"
 ] as const
 
-// Specific sidebar hosts, newest Gemini layout first. These are safe to use
-// as-is because each one wraps the whole side navigation.
+// Order matters: real sidebar containers first. Gemini's redesigned sidebar
+// (side-navigation-v2) renders several small `mat-nav-list[role="navigation"]`
+// lists inside it, so the generic role/nav selectors must stay last or they
+// resolve to the "New chat" list instead of the whole sidebar.
 const SIDEBAR_ROOT_SELECTORS = [
-  "side-navigation-content",
-  "side-navigation-v2",
   '[data-test-id="side-nav"]',
-  "side-navigation",
+  "side-navigation-content",
   "bard-sidenav",
-  "mat-sidenav"
+  "side-navigation-v2",
+  "side-navigation",
+  '[role="navigation"]',
+  "nav"
 ] as const
-
-// Generic landmarks. Gemini renders several `role="navigation"` lists inside
-// the sidebar (the first one only holds the "New chat" button), so a match
-// here is only a starting point for locating the real sidebar root.
-const GENERIC_NAVIGATION_SELECTOR = '[role="navigation"], nav'
-
-const SIDEBAR_HISTORY_MARKER_SELECTOR =
-  '.chat-history, infinite-scroller, [data-test-id="conversation"]'
 
 const SCROLL_CONTAINER_SELECTORS = [
   "infinite-scroller.chat-history",
@@ -104,24 +99,7 @@ const getSidebarRoot = (): Element | null => {
     const element = document.querySelector(selector)
     if (element) return element
   }
-
-  const landmark = document.querySelector(GENERIC_NAVIGATION_SELECTOR)
-  if (!landmark) return null
-
-  // Climb from the landmark to the nearest ancestor that also contains the
-  // chat history, so a small action list is never mistaken for the sidebar.
-  let current: Element | null = landmark
-  while (current && current !== document.body) {
-    if (
-      current.matches(SIDEBAR_HISTORY_MARKER_SELECTOR) ||
-      current.querySelector(SIDEBAR_HISTORY_MARKER_SELECTOR)
-    ) {
-      return current
-    }
-    current = current.parentElement
-  }
-
-  return landmark
+  return null
 }
 
 export const queryConversationElements = (): HTMLElement[] => {
@@ -463,16 +441,9 @@ const RECENTS_SECTION_SELECTORS = [
   ".chat-history-list",
   '[data-test-id="conversation-list"]',
   '[data-test-id="recent-conversations"]',
-  '[data-test-id*="recent"]'
-] as const
-
-// Last-resort anchors, used only when no recents/notebooks section exists.
-// The history block sits inside the sidebar scroller, below the top action
-// lists, so inserting before it keeps the widget in the scrollable area. The
-// scroller itself can carry the `chat-history` class too, hence the `:not`.
-const CHAT_HISTORY_FALLBACK_SELECTORS = [
-  ".chat-history:not(infinite-scroller)",
-  "infinite-scroller.chat-history"
+  '[data-test-id*="recent"]',
+  "infinite-scroller.chat-history",
+  ".chat-history"
 ] as const
 
 const RECENTS_SECTION_WRAPPER_SELECTOR =
@@ -572,7 +543,10 @@ export const findRecentsSectionContainer = (): Element | null => {
       // `.chat-history-list` lives inside the expandable Recents content.
       // Anchor to the outer section so the widget is its sibling, not its
       // first list item.
-      return section.closest(RECENTS_SECTION_WRAPPER_SELECTOR) ?? section
+      const wrapper =
+        section.closest(RECENTS_SECTION_WRAPPER_SELECTOR) ??
+        section.closest(".chat-history")
+      return wrapper && sidebar.contains(wrapper) ? wrapper : section
     }
   }
 
@@ -595,16 +569,6 @@ export const findFolderWidgetInjectionPoint = (): FolderWidgetInjectionPoint | n
   const notebooksSection = findNotebooksSectionContainer()
   if (notebooksSection) {
     return { element: notebooksSection, position: "after" }
-  }
-
-  const sidebar = getSidebarRoot()
-  if (!sidebar) return null
-
-  for (const selector of CHAT_HISTORY_FALLBACK_SELECTORS) {
-    const history = sidebar.querySelector(selector)
-    if (history) {
-      return { element: history, position: "before" }
-    }
   }
 
   return null
@@ -809,9 +773,6 @@ export const probeConversationListAnchor: DomAnchorProbe = () => {
   if (!sidebar) return "SIDE_NAV"
   if (findRecentsSectionContainer()) return null
   if (queryConversationElements().length > 0) return null
-  for (const selector of CHAT_HISTORY_FALLBACK_SELECTORS) {
-    if (sidebar.querySelector(selector)) return null
-  }
   return "CONVERSATIONS_LIST"
 }
 
