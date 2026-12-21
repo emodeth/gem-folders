@@ -19,6 +19,9 @@ module.exports = {
       fontSize: {
         sm: ["13px", { lineHeight: "1.25rem" }]
       },
+      boxShadow: {
+        popover: "var(--shadow-popover)"
+      },
       colors: {
         bg: {
           background: "var(--bg-background)",
@@ -29,7 +32,9 @@ module.exports = {
           input: "var(--bg-input)",
           "input-focus": "var(--bg-input-focus)",
           "button-surface": "var(--bg-button-surface)",
-          "switch-off": "var(--bg-switch-off)"
+          "switch-off": "var(--bg-switch-off)",
+          hover: "var(--bg-hover)",
+          "danger-hover": "var(--bg-danger-hover)"
         },
         text: {
           primary: "var(--text-primary)",
@@ -40,12 +45,14 @@ module.exports = {
           placeholder: "var(--text-placeholder)"
         },
         border: {
-          default: "var(--border-default)"
+          default: "var(--border-default)",
+          subtle: "var(--border-subtle)"
         },
         primary: {
           DEFAULT: "var(--color-primary)",
           hover: "var(--color-primary-hover)"
         },
+        danger: "var(--color-danger)",
         tooltip: {
           bg: "var(--tooltip-bg)",
           text: "var(--tooltip-text)"

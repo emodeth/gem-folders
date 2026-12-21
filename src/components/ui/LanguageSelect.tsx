@@ -24,7 +24,7 @@ const LanguageSelect: React.FC<LanguageSelectProps> = ({
     <div className={cn("organizer-relative organizer-min-w-[160px]", className)}>
       <Languages
         aria-hidden="true"
-        size={16}
+        size={14}
         className="organizer-pointer-events-none organizer-absolute organizer-left-3 organizer-top-1/2 organizer-z-10 organizer--translate-y-1/2 organizer-text-text-muted"
       />
       <select
@@ -32,7 +32,7 @@ const LanguageSelect: React.FC<LanguageSelectProps> = ({
         value={value}
         onChange={(event) => onChange(event.target.value as Language)}
         style={{ colorScheme: effectiveTheme }}
-        className="organizer-peer organizer-h-10 organizer-w-full organizer-appearance-none organizer-rounded-lg organizer-bg-bg-input organizer-py-2 organizer-pl-10 organizer-pr-10 organizer-text-sm organizer-font-medium organizer-text-text-primary organizer-shadow-sm organizer-outline-none organizer-transition-[background-color,box-shadow,transform] hover:organizer-bg-bg-input-focus focus:organizer-ring-2 focus:organizer-ring-primary/60 active:organizer-scale-[0.96]"
+        className="organizer-peer organizer-h-8 organizer-w-full organizer-appearance-none organizer-rounded-lg organizer-bg-bg-input organizer-pl-9 organizer-pr-9 organizer-text-sm organizer-font-medium organizer-text-text-primary organizer-shadow-sm organizer-outline-none organizer-transition-[background-color,box-shadow,transform] hover:organizer-bg-bg-input-focus focus:organizer-ring-2 focus:organizer-ring-primary/60 active:organizer-scale-[0.96]"
       >
         {LANGUAGE_OPTIONS.map((option) => (
           <option
@@ -46,7 +46,7 @@ const LanguageSelect: React.FC<LanguageSelectProps> = ({
       </select>
       <ChevronDown
         aria-hidden="true"
-        size={16}
+        size={14}
         strokeWidth={2}
         className="organizer-pointer-events-none organizer-absolute organizer-right-3 organizer-top-1/2 organizer--translate-y-1/2 organizer-text-text-secondary organizer-transition-transform organizer-duration-200 peer-focus:organizer-rotate-180"
       />

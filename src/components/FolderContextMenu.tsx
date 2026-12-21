@@ -6,7 +6,10 @@ import {
   Palette,
   Trash2,
 } from "lucide-react";
-import ContextMenuItem from "./ContextMenuItem";
+import ContextMenuItem, {
+  ContextMenuSeparator,
+  contextMenuStyles,
+} from "./ContextMenuItem";
 import { MENU_ICON_SIZE, MENU_ICON_STROKE } from "../lib/lucideMenuIcons";
 import { useFolder } from "../context/FolderContext";
 import { useModal } from "../context/ModalContext";
@@ -14,34 +17,7 @@ import { useI18n } from "../lib/i18n";
 
 const menuIconProps = { size: MENU_ICON_SIZE, strokeWidth: MENU_ICON_STROKE };
 
-const styles = {
-  menu: {
-    position: "fixed" as const,
-    zIndex: 100000,
-    minWidth: 180,
-    backgroundColor: "var(--bg-background)",
-    border: "none",
-    borderRadius: 10,
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08)",
-    padding: 8,
-    display: "flex",
-    flexDirection: "column" as const,
-    gap: 0,
-    fontFamily: "var(--font-sans)",
-  },
-  header: {
-    padding: "6px 10px",
-    fontSize: 13,
-    fontWeight: 600,
-    color: "var(--text-primary)",
-    marginBottom: 4,
-    whiteSpace: "nowrap" as const,
-    overflow: "hidden" as const,
-    textOverflow: "ellipsis" as const,
-    maxWidth: 160,
-  },
-
-};
+const styles = contextMenuStyles;
 
 const FolderContextMenu: React.FC = () => {
   const { t } = useI18n();
@@ -169,6 +145,7 @@ const FolderContextMenu: React.FC = () => {
       className={isPositioned ? "modal-animate-fade" : ""}
       onMouseDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.preventDefault()}
+      role="menu"
     >
       <div style={styles.header}>{folderName}</div>
 
@@ -195,6 +172,8 @@ const FolderContextMenu: React.FC = () => {
         label={t("rename")}
         onClick={handleRename}
       />
+
+      <ContextMenuSeparator />
 
       <ContextMenuItem
         icon={<Trash2 {...menuIconProps} />}

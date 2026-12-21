@@ -44,18 +44,18 @@ const Node = ({ node, style, dragHandle, dragWidth = 260 }: any) => {
 
     const renderIcon = () => {
       if (!hasChildren) {
-        return <Folder className="organizer-mr-2" size={16} style={{ color: bgColor }} fill={bgColor} />;
+        return <Folder className="organizer-mr-1.5 organizer-shrink-0" size={14} style={{ color: bgColor }} fill={bgColor} />;
       }
       return node.isOpen
-        ? <ChevronDown className="organizer-mr-2" size={16} />
-        : <ChevronRight className="organizer-mr-2" size={16} />;
+        ? <ChevronDown className="organizer-mr-1.5 organizer-shrink-0" size={14} />
+        : <ChevronRight className="organizer-mr-1.5 organizer-shrink-0" size={14} />;
     };
 
     return (
       <>
         {renderIcon()}
         <div
-          className="organizer-flex-1 organizer-flex organizer-items-center organizer-justify-between organizer-h-full organizer-px-2 organizer-py-1 organizer-rounded-md organizer-overflow-hidden organizer-text-text-folder hover:organizer-text-text-folder-hover organizer-transition-colors"
+          className="organizer-flex-1 organizer-flex organizer-items-center organizer-justify-between organizer-h-full organizer-px-2 organizer-rounded-md organizer-overflow-hidden organizer-text-text-folder hover:organizer-text-text-folder-hover organizer-transition-colors"
           style={{ backgroundColor: bgColor, color: textColor }}
         >
           <span className="organizer-truncate organizer-min-w-0">{node.data.name}</span>
@@ -70,8 +70,8 @@ const Node = ({ node, style, dragHandle, dragWidth = 260 }: any) => {
   function renderChat() {
     return (
       <>
-        <MessageSquareText className="organizer-ml-1 organizer-shrink-0" size={16} />
-        <div className="organizer-flex-1 organizer-flex organizer-items-center organizer-px-2 organizer-py-1 organizer-h-full organizer-overflow-hidden">
+        <MessageSquareText className="organizer-ml-1 organizer-shrink-0" size={14} />
+        <div className="organizer-flex-1 organizer-flex organizer-items-center organizer-px-2 organizer-h-full organizer-overflow-hidden">
           <span className="organizer-truncate">{node.data.name}</span>
         </div>
       </>
@@ -98,10 +98,10 @@ const Node = ({ node, style, dragHandle, dragWidth = 260 }: any) => {
           opacity: 0.5
         })
       }}
-      className="organizer-text-sm organizer-font-semibold organizer-flex organizer-items-center organizer-h-8 organizer-mb-1 organizer-text-text-primary organizer-cursor-pointer"
+      className="organizer-text-sm organizer-font-semibold organizer-flex organizer-items-center organizer-h-7 organizer-mb-1 organizer-text-text-primary organizer-cursor-pointer"
       ref={dragHandle}
     >
-      <GripVertical className="organizer-mr-1 organizer-text-text-muted" size={14} />
+      <GripVertical className="organizer-mr-1 organizer-shrink-0 organizer-text-text-muted" size={12} />
       {node.data.type === 'chat' ? renderChat() : renderFolder()}
     </div>
   );

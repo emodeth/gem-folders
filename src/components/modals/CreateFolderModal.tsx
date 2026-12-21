@@ -9,6 +9,7 @@ import { useTierLimits } from "../../context/TierLimitsContext"
 import { Button } from "../ui/Button"
 import { Input } from "../ui/Input"
 import { useI18n } from "~lib/i18n"
+import { POPOVER_SURFACE } from "./ModalShell"
 
 const CreateFolderModal: React.FC = () => {
   const { onClose, data } = useModal()
@@ -62,8 +63,8 @@ const CreateFolderModal: React.FC = () => {
     if (placement === "right-start") {
       return {
         position: "absolute",
-        top: rect.top - 10,
-        left: rect.right + 14,
+        top: rect.top - 8,
+        left: rect.right + 12,
         margin: 0
       }
     }
@@ -82,14 +83,18 @@ const CreateFolderModal: React.FC = () => {
     <div
       style={style}
       onClick={(e) => e.stopPropagation()}
-      className="organizer-w-[215px] organizer-bg-bg-popover organizer-rounded-lg organizer-p-4 organizer-relative organizer-shadow-lg modal-animate-fade">
+      className={`organizer-w-[215px] organizer-p-3 organizer-relative modal-animate-fade ${POPOVER_SURFACE}`}>
       {rect && (
         <div
-          className="organizer-absolute organizer-w-3 organizer-h-3 organizer-bg-bg-popover organizer-transform organizer-rotate-45"
+          className={`organizer-absolute organizer-w-2.5 organizer-h-2.5 organizer-bg-bg-popover organizer-border-border-subtle organizer-transform organizer-rotate-45 ${
+            placement === "right-start"
+              ? "organizer-border-b organizer-border-l"
+              : "organizer-border-l organizer-border-t"
+          }`}
           style={
             placement === "right-start"
               ? {
-                  top: "16px",
+                  top: `${8 + rect.height / 2 - 5}px`,
                   left: "-6px"
                 }
               : {
@@ -99,7 +104,7 @@ const CreateFolderModal: React.FC = () => {
           }
         />
       )}
-      <h3 className="organizer-text-text-primary organizer-font-medium organizer-mb-3 organizer-text-sm">
+      <h3 className="organizer-text-text-primary organizer-font-medium organizer-mb-2 organizer-text-sm">
         {t("enterFolderName")}
       </h3>
       <form onSubmit={handleSubmit}>
@@ -109,13 +114,13 @@ const CreateFolderModal: React.FC = () => {
           value={folderName}
           onChange={(e) => setFolderName(e.target.value)}
           variant="default"
-          className="organizer-mb-3 organizer-rounded-lg"
+          size="sm"
+          className="organizer-mb-2"
           autoFocus
         />
         <Button
           type="submit"
-          variant="surface"
-          className="organizer-w-full organizer-h-10 organizer-rounded-full organizer-font-medium organizer-text-sm active:organizer-scale-[0.96] organizer-transition-[background-color,transform]">
+          className="organizer-w-full">
           {t("addFolder")}
         </Button>
       </form>
