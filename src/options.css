@@ -72,7 +72,7 @@ body {
   display: inline-block;
   margin-top: 1.25rem;
   padding: 0.6rem 1.25rem;
-  border-radius: 8px;
+  border-radius: 999px;
   background: var(--color-primary);
   color: #ffffff;
   font-size: 0.95rem;
@@ -82,6 +82,40 @@ body {
 
 .options-link:hover {
   background: var(--color-primary-hover);
+}
+
+.options-plans {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 1.25rem;
+}
+
+.options-plan {
+  margin-top: 0;
+  width: 100%;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.options-link-secondary {
+  background: var(--bg-background);
+  color: var(--text-primary);
+  border: 1px solid var(--border-default);
+}
+
+.options-link-secondary:hover {
+  background: var(--bg-background);
+  border-color: var(--color-primary);
+}
+
+.options-secondary-link {
+  display: inline-block;
+  margin-top: 0.75rem;
+  color: var(--color-primary);
+  font-size: 0.875rem;
+  font-weight: 600;
 }
 
 @keyframes spin {

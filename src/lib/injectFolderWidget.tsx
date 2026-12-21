@@ -24,6 +24,8 @@ import {
 let cachedSettings: Settings | null = null;
 const WIDGET_CONTAINER_ID = "gemfolders-organizer-folder-widget";
 const WIDGET_STYLES_ID = "gemfolders-organizer-folder-styles";
+const HIDE_FOLDERS_BODY_CLASS = "gemfolders-organizer-hide-folders-widget";
+const HIDE_FOLDERS_HOST_CLASS = "gemfolders-hide-folders";
 
 let widgetRoot: Root | null = null;
 let containerObserver: ResizeObserver | null = null;
@@ -75,6 +77,13 @@ const getShadowStyles = () => {
       width: 100%;
       padding: 8px 0 16px 0;
       display: block;
+      position: relative;
+    }
+
+    /* Tooltips open above the header; lift the widget over the Gemini rows
+       that precede it so they can't paint on top of the tooltip. */
+    :host(:hover) {
+      z-index: 1;
     }
 
     :host > div {
@@ -91,6 +100,16 @@ const getShadowStyles = () => {
     
     :host-context(body.gemfolders-organizer-hide-folders-widget) {
        padding: 0 !important;
+    }
+
+    /* Firefox does not support :host-context(), so the same rules are keyed
+       off a class that applySettings() also toggles on the host element. */
+    :host(.${HIDE_FOLDERS_HOST_CLASS}) .gemfolders-folder-widget-visible-content {
+      display: none !important;
+    }
+
+    :host(.${HIDE_FOLDERS_HOST_CLASS}) {
+      padding: 0 !important;
     }
 
     :host(.collapsed) {
@@ -160,6 +179,10 @@ const findInjectionPoint = (): FolderWidgetInjectionPoint | null => {
 const createWidgetContainer = (): HTMLDivElement => {
   const container = document.createElement("div");
   container.id = WIDGET_CONTAINER_ID;
+  container.classList.toggle(
+    HIDE_FOLDERS_HOST_CLASS,
+    document.body.classList.contains(HIDE_FOLDERS_BODY_CLASS)
+  );
 
   const shadow = container.attachShadow({ mode: "open" });
   shadow.appendChild(getShadowStyles());
@@ -236,11 +259,11 @@ const renderWidget = (container: HTMLElement) => {
 };
 
 const applySettings = (settings: Settings) => {
-  if (settings.hideFoldersFromSidebar) {
-    document.body.classList.add("gemfolders-organizer-hide-folders-widget");
-  } else {
-    document.body.classList.remove("gemfolders-organizer-hide-folders-widget");
-  }
+  const hide = !!settings.hideFoldersFromSidebar;
+  document.body.classList.toggle(HIDE_FOLDERS_BODY_CLASS, hide);
+  document
+    .getElementById(WIDGET_CONTAINER_ID)
+    ?.classList.toggle(HIDE_FOLDERS_HOST_CLASS, hide);
 };
 
 export const injectFolderWidget = (): boolean => {
@@ -267,6 +290,8 @@ export const injectFolderWidget = (): boolean => {
     const spinnerStyle = document.createElement("style");
     spinnerStyle.id = spinnerStyleId;
     spinnerStyle.textContent = `
+      side-navigation-content mat-spinner,
+      side-navigation-content mat-progress-spinner,
       side-navigation mat-spinner,
       side-navigation mat-progress-spinner,
       [role="navigation"] mat-spinner,
