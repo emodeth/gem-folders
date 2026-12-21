@@ -33,30 +33,27 @@ const FoldersTab: React.FC = () => {
 
   return (
     <div className="organizer-flex organizer-flex-col organizer-h-full">
-      <div className="organizer-relative organizer-mb-2">
+      <div className="organizer-flex organizer-items-center organizer-gap-2 organizer-mb-3">
         <Input
           type="text"
           placeholder={t("search")}
-          className="organizer-rounded-lg"
           variant="ghost"
+          size="sm"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
-      </div>
-
-      <div className="organizer-flex organizer-items-center organizer-justify-end organizer-mb-4">
-        <Tooltip text={t("createFolder")} position="left" >
+        <Tooltip text={t("createFolder")} position="bottom" align="end">
           <Button
             variant="icon"
             onClick={handleCreateFolder}
-            className="organizer-text-text-secondary hover:organizer-text-text-folder-hover"
+            className="organizer-shrink-0 organizer-text-text-secondary hover:organizer-text-text-folder-hover"
           >
-            <FolderPlus size={18} />
+            <FolderPlus size={16} />
           </Button>
         </Tooltip>
       </div>
 
-      <FolderTree searchTerm={searchTerm} dragWidth={335} />
+      <FolderTree searchTerm={searchTerm} dragWidth={308} />
     </div>
   );
 };

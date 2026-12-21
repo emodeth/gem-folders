@@ -27,7 +27,7 @@ const OnboardingModal: React.FC = () => {
   }
 
   return (
-    <div className="organizer-w-[600px] organizer-max-w-[calc(100vw-32px)] organizer-max-h-[calc(100dvh-32px)] organizer-overflow-y-auto organizer-overscroll-contain organizer-bg-bg-surface organizer-rounded-lg organizer-text-text-primary organizer-relative organizer-shadow-2xl">
+    <div className="organizer-w-[600px] organizer-max-w-[calc(100vw-32px)] organizer-max-h-[calc(100dvh-32px)] organizer-overflow-y-auto organizer-overscroll-contain organizer-text-text-primary organizer-relative organizer-bg-bg-popover organizer-rounded-xl organizer-border organizer-border-border-subtle organizer-shadow-popover">
       <div className="organizer-px-5 organizer-pb-4 organizer-pt-6 organizer-text-center sm:organizer-px-8 sm:organizer-pb-5 sm:organizer-pt-8">
         <span className="organizer-mx-auto organizer-mb-3 organizer-flex organizer-h-14 organizer-w-14 organizer-items-center sm:organizer-h-16 sm:organizer-w-16 organizer-justify-center organizer-rounded-full organizer-bg-bg-background organizer-shadow-md">
           <img

@@ -534,6 +534,30 @@ export const isChatInAnyFolder = (
   return checkInFolders(folders)
 }
 
+/**
+ * Colour of the folder a chat sits in (the first match in tree order), or
+ * null when the chat is not in any folder.
+ */
+export const getChatFolderColor = (
+  folders: Folder[],
+  chatId: string
+): string | null => {
+  for (const node of folders) {
+    if (node.type !== "folder") continue
+    const inThisFolder = node.children?.some(
+      (child) =>
+        child.type === "chat" &&
+        (child.id === chatId || child.originalId === chatId)
+    )
+    if (inThisFolder) return node.color || "#4e8ff8"
+    const nested = node.children
+      ? getChatFolderColor(node.children, chatId)
+      : null
+    if (nested) return nested
+  }
+  return null
+}
+
 export const isBookmarked = async (chatId: string): Promise<boolean> => {
   const bookmarks = await getBookmarks()
   return bookmarks.some((b) => b.id === chatId)

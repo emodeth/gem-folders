@@ -1,6 +1,9 @@
 import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { Bookmark, FolderPlus, Pencil, Trash2 } from "lucide-react";
-import ContextMenuItem from "./ContextMenuItem";
+import ContextMenuItem, {
+  ContextMenuSeparator,
+  contextMenuStyles,
+} from "./ContextMenuItem";
 import { MENU_ICON_SIZE, MENU_ICON_STROKE } from "../lib/lucideMenuIcons";
 import { useChat } from "../context/ChatContext";
 import { useBookmark } from "../context/BookmarkContext";
@@ -11,34 +14,7 @@ import { useI18n } from "../lib/i18n";
 
 const menuIconProps = { size: MENU_ICON_SIZE, strokeWidth: MENU_ICON_STROKE };
 
-const styles = {
-  menu: {
-    position: "fixed" as const,
-    zIndex: 100000,
-    minWidth: 180,
-    backgroundColor: "var(--bg-background)",
-    border: "none",
-    borderRadius: 10,
-    boxShadow: "0 1px 3px rgba(0, 0, 0, 0.12), 0 4px 12px rgba(0, 0, 0, 0.08)",
-    padding: 8,
-    display: "flex",
-    flexDirection: "column" as const,
-    gap: 0,
-    fontFamily: "var(--font-sans)",
-  },
-  header: {
-    padding: "6px 10px",
-    fontSize: 13,
-    fontWeight: 600,
-    color: "var(--text-primary)",
-    marginBottom: 4,
-    whiteSpace: "nowrap" as const,
-    overflow: "hidden" as const,
-    textOverflow: "ellipsis" as const,
-    maxWidth: 140,
-
-  },
-};
+const styles = contextMenuStyles;
 
 const ChatContextMenu: React.FC = () => {
   const { t } = useI18n();
@@ -172,6 +148,7 @@ const ChatContextMenu: React.FC = () => {
       className={isPositioned ? "modal-animate-fade" : ""}
       onMouseDown={(e) => e.stopPropagation()}
       onContextMenu={(e) => e.preventDefault()}
+      role="menu"
     >
       <div style={styles.header}>{chatName}</div>
 
@@ -203,9 +180,11 @@ const ChatContextMenu: React.FC = () => {
         onClick={handleChatRename}
       />
 
+      <ContextMenuSeparator />
+
       <ContextMenuItem
         icon={<Trash2 {...menuIconProps} />}
-        label={t("delete")}
+        label={t("remove")}
         isDanger
         onClick={handleChatDelete}
       />

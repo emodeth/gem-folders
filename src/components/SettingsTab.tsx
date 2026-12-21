@@ -24,7 +24,7 @@ const SettingsTab: React.FC = () => {
 
 
   return (
-    <div className="organizer-flex organizer-flex-col organizer-p-4 organizer-gap-4">
+    <div className="organizer-flex organizer-flex-col organizer-gap-3">
       <SettingsSectionHeader>{t("general")}</SettingsSectionHeader>
 
       <div className="organizer-flex organizer-flex-col organizer-gap-5">

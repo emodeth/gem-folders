@@ -34,7 +34,7 @@ const TabButton: React.FC<TabButtonProps> = ({
         data-tab-button
         onClick={handleClick}
         disabled={disabled}
-        className={`organizer-relative organizer-px-2 organizer-py-3 organizer-rounded-lg organizer-transition-all ${disabled
+        className={`organizer-relative organizer-px-2 organizer-py-2.5 organizer-rounded-lg organizer-transition-all ${disabled
             ? "organizer-text-text-secondary organizer-opacity-40 organizer-cursor-not-allowed"
             : active
               ? "organizer-text-text-primary"

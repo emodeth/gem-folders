@@ -60,7 +60,7 @@ const SignInPaywallModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="gemfolders-sign-in-title"
-      className="organizer-relative organizer-w-[420px] organizer-max-w-[calc(100vw-32px)] organizer-overflow-hidden organizer-rounded-md organizer-bg-bg-background organizer-text-text-primary organizer-shadow-2xl">
+      className="organizer-relative organizer-w-[420px] organizer-max-w-[calc(100vw-32px)] organizer-overflow-hidden organizer-text-text-primary organizer-bg-bg-popover organizer-rounded-xl organizer-border organizer-border-border-subtle organizer-shadow-popover">
       <div className="organizer-flex organizer-items-center organizer-justify-between organizer-px-5 organizer-pb-2 organizer-pt-4">
         <h2
           id="gemfolders-sign-in-title"

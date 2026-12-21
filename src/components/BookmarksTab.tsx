@@ -37,7 +37,7 @@ const BookmarksTab: React.FC = () => {
     }
 
     return hasSearchResults ? (
-      <div className="organizer-flex organizer-flex-col organizer-gap-2 organizer-overflow-y-auto organizer-flex-1">
+      <div className="organizer-flex organizer-flex-col organizer-gap-1 organizer-overflow-y-auto organizer-flex-1">
         {filteredBookmarks.map((bookmark) => (
           <BookmarkItem
             key={bookmark.id}
@@ -53,11 +53,12 @@ const BookmarksTab: React.FC = () => {
 
   return (
     <div className="organizer-flex organizer-flex-col organizer-h-full">
-      <div className="organizer-relative organizer-mb-4">
+      <div className="organizer-relative organizer-mb-3">
         <Input
           type="text"
           placeholder={t("searchBookmarks")}
           variant="ghost"
+          size="sm"
           value={searchTerm}
           onChange={(e) => setSearchTerm(e.target.value)}
         />
