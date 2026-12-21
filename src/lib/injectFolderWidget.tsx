@@ -24,6 +24,8 @@ import {
 let cachedSettings: Settings | null = null;
 const WIDGET_CONTAINER_ID = "gemfolders-organizer-folder-widget";
 const WIDGET_STYLES_ID = "gemfolders-organizer-folder-styles";
+const HIDE_FOLDERS_BODY_CLASS = "gemfolders-organizer-hide-folders-widget";
+const HIDE_FOLDERS_HOST_CLASS = "gemfolders-hide-folders";
 
 let widgetRoot: Root | null = null;
 let containerObserver: ResizeObserver | null = null;
@@ -93,6 +95,16 @@ const getShadowStyles = () => {
        padding: 0 !important;
     }
 
+    /* Firefox does not support :host-context(), so the same rules are keyed
+       off a class that applySettings() also toggles on the host element. */
+    :host(.${HIDE_FOLDERS_HOST_CLASS}) .gemfolders-folder-widget-visible-content {
+      display: none !important;
+    }
+
+    :host(.${HIDE_FOLDERS_HOST_CLASS}) {
+      padding: 0 !important;
+    }
+
     :host(.collapsed) {
       display: none !important;
     }
@@ -160,6 +172,10 @@ const findInjectionPoint = (): FolderWidgetInjectionPoint | null => {
 const createWidgetContainer = (): HTMLDivElement => {
   const container = document.createElement("div");
   container.id = WIDGET_CONTAINER_ID;
+  container.classList.toggle(
+    HIDE_FOLDERS_HOST_CLASS,
+    document.body.classList.contains(HIDE_FOLDERS_BODY_CLASS)
+  );
 
   const shadow = container.attachShadow({ mode: "open" });
   shadow.appendChild(getShadowStyles());
@@ -236,11 +252,11 @@ const renderWidget = (container: HTMLElement) => {
 };
 
 const applySettings = (settings: Settings) => {
-  if (settings.hideFoldersFromSidebar) {
-    document.body.classList.add("gemfolders-organizer-hide-folders-widget");
-  } else {
-    document.body.classList.remove("gemfolders-organizer-hide-folders-widget");
-  }
+  const hide = !!settings.hideFoldersFromSidebar;
+  document.body.classList.toggle(HIDE_FOLDERS_BODY_CLASS, hide);
+  document
+    .getElementById(WIDGET_CONTAINER_ID)
+    ?.classList.toggle(HIDE_FOLDERS_HOST_CLASS, hide);
 };
 
 export const injectFolderWidget = (): boolean => {

@@ -1,6 +1,8 @@
 import { useState } from "react"
 
 import { signInWithGoogle } from "~lib/googleAuth"
+import { usePageI18n } from "~lib/i18n"
+import { GOOGLE_WEB_AUTH_NOT_CONFIGURED } from "~lib/webAuthFlow"
 
 import "./login-required.css"
 
@@ -8,6 +10,7 @@ const LoginRequired = () => {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState(false)
+  const { t } = usePageI18n()
 
   const handleLogin = async () => {
     setLoading(true)
@@ -16,7 +19,11 @@ const LoginRequired = () => {
     const result = await signInWithGoogle()
 
     if (result.error) {
-      setError(result.error.message)
+      setError(
+        result.error.message === GOOGLE_WEB_AUTH_NOT_CONFIGURED
+          ? t("googleWebAuthUnavailable")
+          : result.error.message
+      )
       setLoading(false)
     } else {
       setSuccess(true)

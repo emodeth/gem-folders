@@ -213,7 +213,7 @@ const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: Folde
   }
 
   if (folders.length === 0) {
-    return <EmptyFolders />;
+    return <EmptyFolders showCreateAction />;
   }
 
   const showBulkBar = BULK_ACTIONS_ENABLED && bulkActive && selectedIds.length > 0;

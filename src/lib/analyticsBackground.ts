@@ -1,12 +1,11 @@
 // Background-side analytics: queues events and sends them to PostHog's HTTP
 // batch API with fetch. No SDK, no remote code, no autocapture, no replay.
+import { detectBrowser } from "./browser"
 import {
-  BROWSERS,
   isAnalyticsEvent,
   sanitizeProps,
   TIERS,
   type AnalyticsEvent,
-  type Browser,
   type SafeProps,
   type Tier
 } from "./analyticsSchema"
@@ -44,14 +43,7 @@ const sessionArea = (): chrome.storage.StorageArea | null =>
 
 export const isAnalyticsConfigured = () => POSTHOG_KEY.length > 0
 
-export function detectBrowser(): Browser {
-  const target = (process.env.PLASMO_BROWSER || "").toLowerCase()
-  if ((BROWSERS as readonly string[]).includes(target)) return target as Browser
-  const ua = globalThis.navigator?.userAgent || ""
-  if (/Firefox\//.test(ua)) return "firefox"
-  if (/Edg\//.test(ua)) return "edge"
-  return "chrome"
-}
+export { detectBrowser }
 
 async function isEnabled(): Promise<boolean> {
   if (!isAnalyticsConfigured()) return false
