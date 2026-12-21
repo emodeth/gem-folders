@@ -628,12 +628,36 @@ export const waitForConversationElements = (
 // name is ever reported: never the selector string, never page text.
 // ---------------------------------------------------------------------------
 
+// --- Prompt box ------------------------------------------------------------
+//
+// VERIFIED (2026-12, signed-out Gemini, new layout with atomic class names):
+// the prompt input is a contenteditable textbox (with an aria-label) inside the
+// main form. Class names are generated, so never rely on them here.
+export const PROMPT_INPUT_SELECTOR =
+  'main form [contenteditable="true"][role="textbox"]'
+
+/** Gemini's prompt box, or null when the page has none (e.g. settings). */
+export const findPromptInput = (
+  root: ParentNode = document
+): HTMLElement | null => {
+  const element = root.querySelector(PROMPT_INPUT_SELECTOR)
+  return element instanceof HTMLElement ? element : null
+}
+
+/** True when `node` is the prompt box or inside it. */
+export const isInsidePromptInput = (node: EventTarget | null): boolean => {
+  if (!(node instanceof Node)) return false
+  const element = node instanceof Element ? node : node.parentElement
+  return Boolean(element?.closest(PROMPT_INPUT_SELECTOR))
+}
+
 export const GEMINI_SELECTORS = {
   SIDE_NAV: SIDEBAR_ROOT_SELECTORS,
   CONVERSATIONS_LIST: RECENTS_SECTION_SELECTORS,
   CONVERSATION_ITEM: CONVERSATION_ROW_SELECTORS,
   CHAT_ACTIONS_MENU: ACTIONS_CONTAINER_SELECTORS,
-  CONVERSATION_MENU_PANEL: [CONVERSATION_MENU_PANEL_SELECTOR]
+  CONVERSATION_MENU_PANEL: [CONVERSATION_MENU_PANEL_SELECTOR],
+  PROMPT_INPUT: [PROMPT_INPUT_SELECTOR]
 } as const satisfies Partial<Record<DomSelectorKey, readonly string[]>>
 
 /** How long after the Gemini app has loaded an anchor may stay missing. */
@@ -792,3 +816,16 @@ export const probeSidebarActionsAnchor: DomAnchorProbe = () => {
 /** After a conversation menu trigger is clicked, the menu panel must open. */
 export const probeConversationMenuPanel: DomAnchorProbe = () =>
   findNativeMenuPanel() ? null : "CONVERSATION_MENU_PANEL"
+
+// Pages that always show a prompt box: the home page, a chat, or a Gem chat.
+const PROMPT_PAGE_PATH = /^\/(?:$|app(?:\/|$)|gem\/)/
+
+/**
+ * The prompt library needs the prompt box. Pages without one (settings, Gems
+ * manager...) have nothing to check, so they never raise a false alarm.
+ */
+export const probePromptBoxAnchor: DomAnchorProbe = () => {
+  const path = globalThis.location?.pathname ?? ""
+  if (!PROMPT_PAGE_PATH.test(path)) return null
+  return findPromptInput() ? null : "PROMPT_INPUT"
+}

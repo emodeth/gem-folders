@@ -11,6 +11,8 @@ import { SettingsProvider } from "~context/SettingsContext"
 import { AuthProvider } from "~context/AuthContext"
 import { SubscriptionProvider } from "~context/SubscriptionContext"
 import { TierLimitsProvider } from "~context/TierLimitsContext"
+import { PromptProvider } from "~context/PromptContext"
+import { PROMPT_LIBRARY_ENABLED } from "~lib/featureFlags"
 import { ThemeWrapper } from "~components/ThemeWrapper"
 import ToastProvider from "~components/ToastProvider"
 import DomBreakageNotice from "~components/DomBreakageNotice"
@@ -28,6 +30,7 @@ import ModalManager from "./components/ModalManager"
 import { TrialEndedNotifier } from "./components/TrialReminders"
 import OnboardingTrigger from "./components/OnboardingTrigger"
 import SidebarButtonContainer from "./components/SidebarButtonContainer"
+import PromptPicker from "./components/PromptPicker"
 
 
 
@@ -155,13 +158,16 @@ const PlasmoOverlay = () => {
                 <FolderProvider>
                   <BookmarkProvider>
                     <ChatProvider>
+                      <PromptProvider>
                       <TierLimitsProvider>
                         <OnboardingTrigger />
                         <TrialEndedNotifier />
                         <SidebarButtonContainer onClick={toggleSidebar} />
                         <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
                         <ModalManager enablePaywallListener={true} />
+                        {PROMPT_LIBRARY_ENABLED && <PromptPicker />}
                       </TierLimitsProvider>
+                      </PromptProvider>
                     </ChatProvider>
                   </BookmarkProvider>
                 </FolderProvider>

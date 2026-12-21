@@ -1,3 +1,4 @@
+import type { SavedPrompt } from "./prompts"
 import type { BookmarkedChat, Folder } from "./storage"
 import { supabase } from "./supabase"
 
@@ -21,7 +22,7 @@ export const getCurrentUserId = async (): Promise<string | null> => {
 // - pushes run one at a time and are skipped when the data matches what was
 //   last synced.
 
-type SyncKind = "folders" | "bookmarks"
+type SyncKind = "folders" | "bookmarks" | "prompts"
 
 export type PullResult<T> =
   | { status: "data"; data: T }
@@ -38,8 +39,42 @@ interface SyncMeta {
 
 const TABLES: Record<SyncKind, { table: string; column: string }> = {
   folders: { table: "user_folders", column: "folders_data" },
-  bookmarks: { table: "user_bookmarks", column: "bookmarks_data" }
+  bookmarks: { table: "user_bookmarks", column: "bookmarks_data" },
+  prompts: { table: "user_prompts", column: "prompts_data" }
 }
+
+// ─── Optional tables ──────────────────────────────────────────────────
+//
+// Newer kinds (prompts) live in tables that may not be migrated yet. When the
+// table is missing, sync for that kind becomes a silent no-op for the rest of
+// the page session and local data keeps working.
+
+const OPTIONAL_KINDS = new Set<SyncKind>(["prompts"])
+const unavailableKinds = new Set<SyncKind>()
+
+/** PostgREST/Postgres errors meaning "this table does not exist". */
+export const isMissingTableError = (
+  error: { code?: string | null; message?: string | null } | null | undefined
+): boolean => {
+  if (!error) return false
+  if (error.code === "42P01" || error.code === "PGRST205") return true
+  return /could not find the table|relation .* does not exist/i.test(
+    error.message || ""
+  )
+}
+
+const handleOptionalTableError = (
+  kind: SyncKind,
+  error: { code?: string | null; message?: string | null }
+): boolean => {
+  if (!OPTIONAL_KINDS.has(kind) || !isMissingTableError(error)) return false
+  unavailableKinds.add(kind)
+  return true
+}
+
+/** False when this kind's cloud table is known to be missing. */
+export const isCloudSyncAvailable = (kind: SyncKind) =>
+  !unavailableKinds.has(kind)
 
 const metaKey = (kind: SyncKind, userId: string) =>
   `gemfolders-cloud-sync:${kind}:${userId}`
@@ -122,6 +157,7 @@ const fetchUpdatedAt = async (
 
   if (error) {
     if (error.code === "PGRST116") return null
+    if (handleOptionalTableError(kind, error)) return undefined
     console.error(`Error checking ${kind} in cloud:`, error)
     return undefined
   }
@@ -141,6 +177,7 @@ const pullFull = async <T>(
 
   if (error) {
     if (error.code === "PGRST116") return { status: "missing" }
+    if (handleOptionalTableError(kind, error)) return { status: "error" }
     console.error(`Error pulling ${kind} from cloud:`, error)
     return { status: "error" }
   }
@@ -160,6 +197,8 @@ const pull = <T>(kind: SyncKind, userId: string): Promise<PullResult<T>> => {
   const key = `${kind}:${userId}`
   const existing = inFlightPulls.get(key)
   if (existing) return existing as Promise<PullResult<T>>
+
+  if (unavailableKinds.has(kind)) return Promise.resolve({ status: "error" })
 
   const promise = (async (): Promise<PullResult<T>> => {
     try {
@@ -206,10 +245,12 @@ const pushQueues: Record<
   }
 > = {
   folders: { running: null, next: null },
-  bookmarks: { running: null, next: null }
+  bookmarks: { running: null, next: null },
+  prompts: { running: null, next: null }
 }
 
 const pushNow = async (kind: SyncKind, userId: string, data: unknown) => {
+  if (unavailableKinds.has(kind)) return
   if (isAlreadySynced(kind, userId, data)) return
 
   const { table, column } = TABLES[kind]
@@ -223,6 +264,7 @@ const pushNow = async (kind: SyncKind, userId: string, data: unknown) => {
       .single()
 
     if (error) {
+      if (handleOptionalTableError(kind, error)) return
       console.error(`Error pushing ${kind} to cloud:`, error)
       return
     }
@@ -271,3 +313,13 @@ export const pushBookmarks = (
   userId: string,
   bookmarks: BookmarkedChat[]
 ): Promise<void> => push("bookmarks", userId, bookmarks)
+
+// ─── Prompts ──────────────────────────────────────────────────────────
+
+export const pullPrompts = (userId: string) =>
+  pull<SavedPrompt[]>("prompts", userId)
+
+export const pushPrompts = (
+  userId: string,
+  prompts: SavedPrompt[]
+): Promise<void> => push("prompts", userId, prompts)

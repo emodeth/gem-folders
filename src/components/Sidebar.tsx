@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Tooltip from "./Tooltip";
 import {
   PanelRightClose,
@@ -7,12 +7,15 @@ import {
   User,
   Settings,
   Folders,
+  MessageSquareText,
 } from "lucide-react";
 
 import FoldersTab from "./FoldersTab";
 import BookmarksTab from "./BookmarksTab";
 import AccountTab from "./AccountTab";
 import SettingsTab from "./SettingsTab";
+import PromptsTab from "./PromptsTab";
+import { SELECT_SIDEBAR_TAB_EVENT } from "./PromptPicker";
 import TabBar from "./TabBar";
 import FolderContextMenu from "./FolderContextMenu";
 import ChatContextMenu from "./ChatContextMenu";
@@ -20,9 +23,9 @@ import { TrialEndingBanner } from "./TrialReminders";
 import { useFolder } from "../context/FolderContext";
 import { useChat } from "../context/ChatContext";
 import { useI18n } from "../lib/i18n";
-import { AUTH_ENABLED } from "../lib/featureFlags";
+import { AUTH_ENABLED, PROMPT_LIBRARY_ENABLED } from "../lib/featureFlags";
 
-type TabType = "folders" | "bookmarks" | "account" | "settings";
+type TabType = "folders" | "bookmarks" | "prompts" | "account" | "settings";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -34,15 +37,31 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const allTabs: { id: TabType; icon: React.ReactNode; label: string }[] = [
     { id: "folders", icon: <Folders size={16} />, label: t("folders") },
     { id: "bookmarks", icon: <Bookmark size={16} />, label: t("bookmarks") },
+    { id: "prompts", icon: <MessageSquareText size={16} />, label: t("prompts") },
     { id: "account", icon: <User size={16} />, label: t("account") },
     { id: "settings", icon: <Settings size={16} />, label: t("settings") },
   ];
-  const tabs = allTabs.filter((tab) => AUTH_ENABLED || tab.id !== "account");
+  const tabs = allTabs.filter(
+    (tab) =>
+      (AUTH_ENABLED || tab.id !== "account") &&
+      (PROMPT_LIBRARY_ENABLED || tab.id !== "prompts")
+  );
   const disabledTabs: string[] = [];
 
   const [activeTab, setActiveTab] = useState<TabType>("folders");
   const { contextMenu } = useFolder();
   const { chatContextMenu } = useChat();
+
+  useEffect(() => {
+    const handleSelectTab = (event: Event) => {
+      const tab = (event as CustomEvent).detail?.tab as TabType | undefined;
+      if (tab && tabs.some((item) => item.id === tab)) setActiveTab(tab);
+    };
+    globalThis.addEventListener(SELECT_SIDEBAR_TAB_EVENT, handleSelectTab);
+    return () => globalThis.removeEventListener(SELECT_SIDEBAR_TAB_EVENT, handleSelectTab);
+    // Tab ids only depend on build-time flags.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const currentTabLabel = tabs.find((tab) => tab.id === activeTab)?.label || t("account");
 
@@ -53,6 +72,8 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         return <FoldersTab />;
       case "bookmarks":
         return <BookmarksTab />;
+      case "prompts":
+        return <PromptsTab />;
       case "account":
         return <AccountTab />;
       case "settings":
