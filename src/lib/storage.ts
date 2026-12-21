@@ -1,6 +1,8 @@
 import { v4 as uuidv4 } from "uuid"
 
 import { getRandomColor } from "../constants/colors"
+import { track } from "./analytics"
+import { trackChatsAdded, trackFolderCreated } from "./analyticsUsage"
 import {
   getCurrentUserId,
   markLocalUnowned,
@@ -92,6 +94,8 @@ export const createFolder = async (
   }
 
   await saveFolders(folders)
+  if (type === "folder") void trackFolderCreated(folders, newId)
+  else trackChatsAdded(folders)
   return { folders, newFolder: newNode }
 }
 
@@ -200,6 +204,7 @@ export const addChatsToFolder = async (
 
   addChats(folders)
   await saveFolders(folders)
+  trackChatsAdded(folders)
   return folders
 }
 
@@ -500,6 +505,7 @@ export const addBookmark = async (chat: {
 
   const updatedBookmarks = [newBookmark, ...bookmarks]
   await saveBookmarks(updatedBookmarks)
+  track("bookmark_added", { total_bookmarks: updatedBookmarks.length })
   return updatedBookmarks
 }
 

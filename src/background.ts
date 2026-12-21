@@ -1,3 +1,9 @@
+import {
+  ensureInstallId,
+  identifyUser,
+  initAnalyticsBackground,
+  trackBackground
+} from "~lib/analyticsBackground"
 import { supabase } from "~lib/supabase"
 import { buildCheckoutUrl, POLAR_CHECKOUT_LINKS } from "~types/subscription"
 
@@ -13,6 +19,21 @@ export type GoogleAuthResponse = {
 
 const SUPABASE_URL = process.env.PLASMO_PUBLIC_SUPABASE_URL
 const GOOGLE_AUTH_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/google-auth`
+
+initAnalyticsBackground()
+
+chrome.runtime.onInstalled.addListener(async (details) => {
+  await ensureInstallId()
+  if (details.reason === "install") {
+    await trackBackground("extension_installed")
+  } else if (details.reason === "update") {
+    const major = Number.parseInt(details.previousVersion || "", 10)
+    await trackBackground(
+      "extension_updated",
+      Number.isFinite(major) ? { from_version_major: major } : {}
+    )
+  }
+})
 
 // Sign in With Google
 
@@ -78,6 +99,12 @@ async function handleGoogleSignIn(): Promise<GoogleAuthResponse> {
         success: false,
         error: verifyError.message
       }
+    }
+
+    const { data: signedIn } = await supabase.auth.getSession()
+    if (signedIn.session?.user) {
+      await identifyUser(signedIn.session.user.id)
+      await trackBackground("signed_in", { method: "google" })
     }
 
     return {

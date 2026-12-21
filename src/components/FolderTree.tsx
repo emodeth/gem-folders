@@ -1,4 +1,5 @@
 import React from "react";
+import { useSearchTracking } from "~lib/useSearchTracking";
 import { Tree } from "react-arborist";
 import toast from "react-hot-toast";
 import Node from "./Node";
@@ -120,6 +121,15 @@ const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: Folde
     };
     return filterNodes(folders);
   }, [folders, searchTerm]);
+
+  useSearchTracking(
+    searchTerm,
+    React.useMemo(() => {
+      const count = (nodes: Folder[]): number =>
+        nodes.reduce((n, node) => n + 1 + count(node.children || []), 0);
+      return searchTerm && filteredFolders ? count(filteredFolders) : 0;
+    }, [filteredFolders, searchTerm])
+  );
 
   const searchExpandedIds = React.useMemo(() => {
     if (!searchTerm || !filteredFolders) return new Set<string>();

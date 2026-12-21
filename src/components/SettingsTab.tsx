@@ -51,6 +51,13 @@ const SettingsTab: React.FC = () => {
             checked: settings.hideBookmarksFromSidebar,
             onChange: (checked: boolean) =>
               updateSettings({ hideBookmarksFromSidebar: checked })
+          },
+          {
+            label: t("shareUsageData"),
+            help: t("shareUsageDataHelp"),
+            checked: settings.shareUsageData,
+            onChange: (checked: boolean) =>
+              updateSettings({ shareUsageData: checked })
           }
         ].map((option, index) => (
           <div
@@ -61,8 +68,15 @@ const SettingsTab: React.FC = () => {
               checked={option.checked}
               onCheckedChange={option.onChange}
             />
-            <span className="organizer-text-sm organizer-font-medium organizer-text-text-primary">
-              {option.label}
+            <span className="organizer-flex organizer-flex-col">
+              <span className="organizer-text-sm organizer-font-medium organizer-text-text-primary">
+                {option.label}
+              </span>
+              {"help" in option && option.help && (
+                <span className="organizer-text-xs organizer-text-text-secondary">
+                  {option.help}
+                </span>
+              )}
             </span>
           </div>
         ))}

@@ -4,9 +4,11 @@ import React, {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState
 } from "react"
 
+import { setAnalyticsTier, track } from "~lib/analytics"
 import { supabase } from "~lib/supabase"
 import type { AccessLevel, UserAccess } from "~types/subscription"
 
@@ -30,6 +32,8 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({
   const { user } = useAuth()
   const [userAccess, setUserAccess] = useState<UserAccess | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const userAccessRef = useRef<UserAccess | null>(null)
+  userAccessRef.current = userAccess
 
   const fetchUserAccess = useCallback(async () => {
     if (!user?.id) {
@@ -87,7 +91,22 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({
           if (payload.eventType === "DELETE") {
             setUserAccess(null)
           } else {
-            setUserAccess(payload.new as UserAccess)
+            const next = payload.new as UserAccess
+            // payload.old only has the key columns, so compare with state.
+            const prev = userAccessRef.current
+            const paid = (s?: string | null) =>
+              s === "lifetime" || s === "pro" || s === "yearly" || s === "premium"
+            if (paid(next.access_status) && !paid(prev?.access_status ?? null)) {
+              track("purchase_completed", {
+                plan:
+                  next.access_status === "lifetime"
+                    ? "lifetime"
+                    : next.access_status === "yearly"
+                      ? "yearly"
+                      : "monthly"
+              })
+            }
+            setUserAccess(next)
           }
         }
       )
@@ -120,6 +139,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({
   const isPro = useMemo(() => {
     return accessLevel !== "free"
   }, [accessLevel])
+
+  useEffect(() => {
+    if (isLoading) return
+    setAnalyticsTier(user?.id ? accessLevel : "anon")
+  }, [accessLevel, isLoading, user?.id])
 
   const value = useMemo(
     () => ({

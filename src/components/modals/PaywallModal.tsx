@@ -3,12 +3,16 @@ import { X, Check } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
 import { useAuth } from '../../context/AuthContext';
 import { buildCheckoutUrl, POLAR_CHECKOUT_LINKS } from '../../types/subscription';
+import { track } from '../../lib/analytics';
+import { usePaywallTracking } from '../../lib/usePaywallTracking';
 
 const PaywallModal: React.FC = () => {
-  const { onClose } = useModal();
+  const { onClose, data } = useModal();
   const { user } = useAuth();
+  usePaywallTracking('paywall', data?.reason);
 
   const openCheckout = (url: string) => {
+    track('plan_clicked', { plan: url === POLAR_CHECKOUT_LINKS.monthly ? 'monthly' : 'lifetime' });
     window.open(buildCheckoutUrl(url, user), '_blank');
     onClose();
   };

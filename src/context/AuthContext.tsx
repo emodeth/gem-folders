@@ -1,6 +1,7 @@
 import type { Session, User } from "@supabase/supabase-js"
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from "react"
 
+import { identify, track } from "~lib/analytics"
 import { signOutFromGoogle } from "~lib/googleAuth"
 import { supabase } from "~lib/supabase"
 
@@ -11,6 +12,8 @@ interface AuthContextType {
   logout: () => Promise<void>
   refreshSession: () => Promise<void>
 }
+
+export const MAGIC_LINK_PENDING_KEY = "gf_magic_link_pending"
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
@@ -38,7 +41,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({
 
     const {
       data: { subscription }
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "SIGNED_IN" && session?.user) {
+        identify(session.user.id)
+        chrome.storage.local.get([MAGIC_LINK_PENDING_KEY], (result) => {
+          if (result?.[MAGIC_LINK_PENDING_KEY]) {
+            chrome.storage.local.remove(MAGIC_LINK_PENDING_KEY)
+            track("signed_in", { method: "magic_link" })
+          }
+        })
+      }
       setSession(session)
       setUser(session?.user ?? null)
       setIsLoading(false)

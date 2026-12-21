@@ -10,10 +10,12 @@ import {
 } from "../../context/TierLimitsContext"
 import { signInWithGoogle } from "../../lib/googleAuth"
 import { useI18n } from "../../lib/i18n"
+import { usePaywallTracking } from "../../lib/usePaywallTracking"
 import GoogleIcon from "../ui/GoogleIcon"
 
 const SignInPaywallModal: React.FC = () => {
-  const { onClose } = useModal()
+  const { onClose, data } = useModal()
+  usePaywallTracking("sign_in", data?.reason)
   const { refreshSession } = useAuth()
   const { t } = useI18n()
   const [isLoading, setIsLoading] = useState(false)
