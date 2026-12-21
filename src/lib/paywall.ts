@@ -11,6 +11,7 @@ export type PaywallHeadlineKey =
   | "paywallHeadlineSubfolder"
   | "paywallHeadlineBookmark"
   | "paywallHeadlineTrial"
+  | "paywallHeadlinePrompt"
   | "paywallHeadlineGeneric"
 
 export interface PaywallHeadline {
@@ -51,6 +52,8 @@ export function selectPaywallHeadline(
       const next = counts.bookmarkCount + 1
       return { key: "paywallHeadlineBookmark", vars: { count: next, ordinal: englishOrdinal(next) } }
     }
+    case "prompt_limit":
+      return { key: "paywallHeadlinePrompt", vars: {} }
     case "trial_offer":
       return { key: "paywallHeadlineTrial", vars: { days: TRIAL_DAYS } }
     default:
