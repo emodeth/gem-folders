@@ -33,7 +33,7 @@ GEMFOLDERS PRO
 • Sincronização entre todos os seus dispositivos
 • Vitalício: US$ 29,99 em pagamento único, ou mensal: US$ 3,99
 • Teste grátis de 7 dias para usuários conectados
-• Em breve no Pro: biblioteca de prompts, exportação, ações em massa e organização de Gems
+• Em breve no Pro: biblioteca de prompts, exportação e ações em massa
 
 PRIVACIDADE
 Suas mensagens nunca saem do Gemini. O Gemfolders só armazena suas pastas e favoritos (títulos e links dos chats), e as estatísticas de uso anônimas (apenas contagem de recursos) podem ser desativadas nas Configurações.

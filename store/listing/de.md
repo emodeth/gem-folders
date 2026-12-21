@@ -33,7 +33,7 @@ GEMFOLDERS PRO
 • Synchronisierung über alle deine Geräte
 • Lifetime: 29,99 $ als Einmalzahlung oder monatlich: 3,99 $
 • 7 Tage kostenlos testen (für angemeldete Nutzer)
-• Demnächst in Pro: Prompt-Bibliothek, Export, Massenaktionen und Organisation von Gems
+• Demnächst in Pro: Prompt-Bibliothek, Export und Massenaktionen
 
 DATENSCHUTZ
 Deine Chat-Nachrichten verlassen Gemini nie. Gemfolders speichert nur deine Ordner und Lesezeichen (Chat-Titel und Links), und die anonyme Nutzungsstatistik (nur Funktionszähler) lässt sich in den Einstellungen abschalten.

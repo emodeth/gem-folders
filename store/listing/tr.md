@@ -33,7 +33,7 @@ GEMFOLDERS PRO
 • Tüm cihazlarınız arasında senkronizasyon
 • Ömür boyu: tek seferlik 29,99 $ ya da aylık: 3,99 $
 • Giriş yapmış kullanıcılar için 7 günlük ücretsiz deneme
-• Pro'ya yakında geliyor: Prompt kütüphanesi, Dışa aktarma, Toplu işlemler ve Gem düzenleme
+• Pro'ya yakında geliyor: Prompt kütüphanesi, Dışa aktarma ve Toplu işlemler
 
 GİZLİLİK
 Sohbet mesajlarınız Gemini'den asla çıkmaz. Gemfolders yalnızca klasörlerinizi ve yer imlerinizi (sohbet başlıkları ve bağlantıları) saklar; anonim kullanım istatistikleri (yalnızca özellik kullanım sayıları) Ayarlar'dan kapatılabilir.

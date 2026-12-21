@@ -33,7 +33,7 @@ GEMFOLDERS PRO
 • Sync across all your devices
 • Lifetime: $29.99 one-time payment, or Monthly: $3.99
 • 7-day free trial for signed-in users
-• Coming soon to Pro: Prompt library, Export, Bulk actions and Gems organization
+• Coming soon to Pro: Prompt library, Export and Bulk actions
 
 PRIVACY
 Your chat messages never leave Gemini. Gemfolders only stores your folders and bookmarks (chat titles and links), and its anonymous usage stats (feature counts only) can be turned off in Settings.
