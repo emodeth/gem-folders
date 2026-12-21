@@ -24,6 +24,10 @@ export const PROMPT_LIBRARY_ENABLED = true
 // unverified stubs (see geminiDom.ts) until real DOM samples are provided.
 export const EXPORT_V2_ENABLED = false
 
+// Bulk actions: Shift/Ctrl/Cmd-click multi-select in the folder tree with a
+// move / remove-from-folder action bar. Extension-only UI, so it ships on.
+export const BULK_ACTIONS_ENABLED = true
+
 // Upcoming Pro features listed on the paywall. Flip status to "new" once a
 // feature ships so it shows a "New" badge instead of "Coming soon".
 export type ProFeatureStatus = "soon" | "new"
@@ -31,7 +35,7 @@ export type ProFeatureId = "prompt_library" | "export" | "bulk_actions" | "gems_
 export const PRO_UPCOMING_FEATURES: { id: ProFeatureId; status: ProFeatureStatus }[] = [
   { id: "prompt_library", status: PROMPT_LIBRARY_ENABLED ? "new" : "soon" },
   { id: "export", status: EXPORT_V2_ENABLED ? "new" : "soon" },
-  { id: "bulk_actions", status: "soon" },
+  { id: "bulk_actions", status: BULK_ACTIONS_ENABLED ? "new" : "soon" },
   { id: "gems_organization", status: "soon" }
 ]
 

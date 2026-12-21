@@ -221,7 +221,15 @@ const en = {
   exportUserLabel: "You",
   exportModelLabel: "Gemini",
   paywallHeadlineExport: "Export full chats with Pro",
-  proBadge: "Pro"
+  proBadge: "Pro",
+  bulkSelected: "{{count}} selected",
+  bulkMove: "Move",
+  bulkRemove: "Remove from folder",
+  bulkClear: "Clear selection",
+  bulkMoveTo: "Move {{count}} items to",
+  bulkRemoved: "Removed {{count}} chats from folders",
+  bulkRemoveChatsOnly: "Only chats can be removed from folders",
+  paywallHeadlineProFeature: "Unlock this feature with Pro"
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -433,7 +441,15 @@ const es: Dictionary = {
   exportUserLabel: "Tú",
   exportModelLabel: "Gemini",
   paywallHeadlineExport: "Exporta chats completos con Pro",
-  proBadge: "Pro"
+  proBadge: "Pro",
+  bulkSelected: "{{count}} seleccionados",
+  bulkMove: "Mover",
+  bulkRemove: "Quitar de la carpeta",
+  bulkClear: "Borrar selección",
+  bulkMoveTo: "Mover {{count}} elementos a",
+  bulkRemoved: "Se quitaron {{count}} chats de las carpetas",
+  bulkRemoveChatsOnly: "Solo se pueden quitar chats de las carpetas",
+  paywallHeadlineProFeature: "Desbloquea esta función con Pro"
 }
 
 const de: Dictionary = {
@@ -643,7 +659,15 @@ const de: Dictionary = {
   exportUserLabel: "Du",
   exportModelLabel: "Gemini",
   paywallHeadlineExport: "Exportiere vollständige Chats mit Pro",
-  proBadge: "Pro"
+  proBadge: "Pro",
+  bulkSelected: "{{count}} ausgewählt",
+  bulkMove: "Verschieben",
+  bulkRemove: "Aus Ordner entfernen",
+  bulkClear: "Auswahl aufheben",
+  bulkMoveTo: "{{count}} Elemente verschieben nach",
+  bulkRemoved: "{{count}} Chats aus Ordnern entfernt",
+  bulkRemoveChatsOnly: "Nur Chats können aus Ordnern entfernt werden",
+  paywallHeadlineProFeature: "Schalte diese Funktion mit Pro frei"
 }
 
 const tr: Dictionary = {
@@ -853,7 +877,15 @@ const tr: Dictionary = {
   exportUserLabel: "Sen",
   exportModelLabel: "Gemini",
   paywallHeadlineExport: "Pro ile sohbetlerin tamamını dışa aktar",
-  proBadge: "Pro"
+  proBadge: "Pro",
+  bulkSelected: "{{count}} seçili",
+  bulkMove: "Taşı",
+  bulkRemove: "Klasörden çıkar",
+  bulkClear: "Seçimi temizle",
+  bulkMoveTo: "{{count}} öğeyi şuraya taşı",
+  bulkRemoved: "{{count}} sohbet klasörlerden çıkarıldı",
+  bulkRemoveChatsOnly: "Klasörlerden yalnızca sohbetler çıkarılabilir",
+  paywallHeadlineProFeature: "Bu özelliğin kilidini Pro ile aç"
 }
 
 const dictionaries: Record<Language, Dictionary> = { en, es, de, tr }

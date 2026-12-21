@@ -12,7 +12,8 @@ import { useI18n } from "~lib/i18n";
 const MoveChatModal: React.FC = () => {
   const { onClose, data } = useModal();
   const { folders } = useFolder();
-  const { chatName = "", chatId, currentFolderId, onMove } = data || {};
+  // Bulk moves pass `title` (header text) and `excludeIds` (invalid targets).
+  const { chatName = "", chatId, currentFolderId, onMove, title, excludeIds } = data || {};
   const { t } = useI18n();
 
   const [searchQuery, setSearchQuery] = useState("");
@@ -28,8 +29,10 @@ const MoveChatModal: React.FC = () => {
   };
 
   const allFlatFolders = useMemo(() => {
-    return flattenFolders(folders);
-  }, [folders]);
+    const excluded: Set<string> | undefined = excludeIds;
+    const flat = flattenFolders(folders);
+    return excluded ? flat.filter((folder) => !excluded.has(folder.id)) : flat;
+  }, [folders, excludeIds]);
 
   const filteredFolders = useMemo(() => {
     if (!searchQuery) return allFlatFolders;
@@ -47,7 +50,11 @@ const MoveChatModal: React.FC = () => {
     }
 
     const targetFolder = allFlatFolders.find(f => f.id === folderId);
-    await onMove(chatId, folderId);
+    const moved = await onMove(chatId, folderId);
+    if (moved === false) {
+      onClose();
+      return;
+    }
     toast.success(t("movedTo", { name: truncateText(targetFolder?.name || t("folders")) }));
     onClose();
   };
@@ -62,7 +69,7 @@ const MoveChatModal: React.FC = () => {
         <div className="organizer-flex organizer-items-center organizer-gap-2 organizer-overflow-hidden">
           <MessageSquareText size={18} className="organizer-text-text-secondary organizer-flex-shrink-0" />
           <span className="organizer-text-[13px] organizer-font-medium organizer-text-text-primary organizer-truncate">
-            {t("moveTo", { name: chatName })}
+            {title || t("moveTo", { name: chatName })}
           </span>
         </div>
         <button

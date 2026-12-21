@@ -13,6 +13,7 @@ export type PaywallHeadlineKey =
   | "paywallHeadlineTrial"
   | "paywallHeadlinePrompt"
   | "paywallHeadlineExport"
+  | "paywallHeadlineProFeature"
   | "paywallHeadlineGeneric"
 
 export interface PaywallHeadline {
@@ -53,6 +54,8 @@ export function selectPaywallHeadline(
       const next = counts.bookmarkCount + 1
       return { key: "paywallHeadlineBookmark", vars: { count: next, ordinal: englishOrdinal(next) } }
     }
+    case "pro_feature":
+      return { key: "paywallHeadlineProFeature", vars: {} }
     case "export_limit":
       return { key: "paywallHeadlineExport", vars: {} }
     case "prompt_limit":

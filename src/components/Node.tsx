@@ -3,10 +3,15 @@ import { ChevronDown, ChevronRight, Folder, GripVertical, MessageSquareText } fr
 import { isLightColor } from "../constants/colors";
 import { useFolder } from "../context/FolderContext";
 import { useChat } from "../context/ChatContext";
+import { useBulkSelection } from "./BulkActionBar";
+import { isMultiSelectClick } from "../lib/bulkActions";
+import { BULK_ACTIONS_ENABLED } from "../lib/featureFlags";
 
 const Node = ({ node, style, dragHandle, dragWidth = 260 }: any) => {
   const { openContextMenu } = useFolder();
   const { openChatContextMenu } = useChat();
+  const bulk = useBulkSelection();
+  const isBulkSelected = BULK_ACTIONS_ENABLED && bulk.active && node.isSelected;
 
   useEffect(() => {
     if (node.willReceiveDrop && !node.isOpen && node.data.type !== 'chat') {
@@ -81,6 +86,23 @@ const Node = ({ node, style, dragHandle, dragWidth = 260 }: any) => {
   return (
     <div
       onClick={(e) => {
+        if (BULK_ACTIONS_ENABLED && isMultiSelectClick(e)) {
+          // Shift: range; Ctrl/Cmd: toggle. Handled here (react-arborist's
+          // row handler only knows metaKey) and kept from navigating.
+          e.preventDefault();
+          e.stopPropagation();
+          // Shift keeps the last clicked row as the range anchor.
+          bulk.enter(!e.shiftKey);
+          if (e.shiftKey) {
+            node.selectContiguous();
+          } else if (node.isSelected && bulk.active) {
+            node.deselect();
+          } else {
+            node.selectMulti();
+          }
+          return;
+        }
+        if (bulk.active) bulk.exit();
         if (node.data.type === "chat" && node.data.chatUrl) {
           globalThis.location.href = node.data.chatUrl;
         } else if (node.isInternal) {
@@ -98,7 +120,8 @@ const Node = ({ node, style, dragHandle, dragWidth = 260 }: any) => {
           opacity: 0.5
         })
       }}
-      className="organizer-text-sm organizer-font-semibold organizer-flex organizer-items-center organizer-h-8 organizer-mb-1 organizer-text-text-primary organizer-cursor-pointer"
+      aria-selected={isBulkSelected || undefined}
+      className={`organizer-text-sm organizer-font-semibold organizer-flex organizer-items-center organizer-h-8 organizer-mb-1 organizer-text-text-primary organizer-cursor-pointer organizer-rounded-md ${isBulkSelected ? "organizer-bg-bg-surface-hover organizer-ring-2 organizer-ring-primary" : ""}`}
       ref={dragHandle}
     >
       <GripVertical className="organizer-mr-1 organizer-text-text-muted" size={14} />

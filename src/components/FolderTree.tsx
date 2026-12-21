@@ -1,12 +1,14 @@
 import React from "react";
 import { useSearchTracking } from "~lib/useSearchTracking";
-import { Tree } from "react-arborist";
+import { Tree, type NodeApi, type TreeApi } from "react-arborist";
 import toast from "react-hot-toast";
 import Node from "./Node";
 import EmptyFolders from "./EmptyFolders";
 import { useFolder } from "../context/FolderContext";
 import type { Folder } from "~lib/storage";
 import { truncateText } from "~lib/utils";
+import { BULK_ACTIONS_ENABLED } from "~lib/featureFlags";
+import BulkActionBar, { BulkSelectionContext } from "./BulkActionBar";
 
 interface FolderTreeProps {
   searchTerm?: string;
@@ -18,6 +20,43 @@ const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: Folde
   const { folders: contextFolders, onCreate, onMove } = useFolder();
   const folders = propFolders ?? contextFolders;
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(new Set());
+  const treeRef = React.useRef<TreeApi<Folder> | null>(null);
+  const [bulkActive, setBulkActive] = React.useState(false);
+  const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
+
+  const clearSelection = React.useCallback(() => {
+    treeRef.current?.deselectAll();
+    setSelectedIds([]);
+    setBulkActive(false);
+  }, []);
+
+  const bulkSelection = React.useMemo(
+    () => ({
+      active: bulkActive,
+      enter: (reset = true) => {
+        // Start a fresh multi-selection rather than extending the invisible
+        // single selection left by earlier plain clicks.
+        if (!bulkActive && reset) treeRef.current?.deselectAll();
+        setBulkActive(true);
+      },
+      exit: () => setBulkActive(false),
+    }),
+    [bulkActive]
+  );
+
+  React.useEffect(() => {
+    if (!bulkActive) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") clearSelection();
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [bulkActive, clearSelection]);
+
+  const handleSelect = (nodes: NodeApi<Folder>[]) => {
+    setSelectedIds(nodes.map((node) => node.id));
+    if (nodes.length === 0) setBulkActive(false);
+  };
 
   const handleCreate = async ({ parentId, index, type }: { parentId: string | null, index: number, type: "internal" | "leaf" }) => {
     const result = await onCreate({
@@ -177,9 +216,16 @@ const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: Folde
     return <EmptyFolders />;
   }
 
+  const showBulkBar = BULK_ACTIONS_ENABLED && bulkActive && selectedIds.length > 0;
+
   return (
+    <BulkSelectionContext.Provider value={bulkSelection}>
     <div style={{ position: 'relative' }} className="organizer-h-full" id="gemfolders-folder-tree">
+      {showBulkBar && <BulkActionBar selectedIds={selectedIds} onClear={clearSelection} />}
       <Tree
+        ref={treeRef}
+        onSelect={handleSelect}
+        disableMultiSelection={!BULK_ACTIONS_ENABLED}
         className="organizer-overflow-x-hidden"
         width={"100%"}
         height={treeHeight}
@@ -197,6 +243,7 @@ const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: Folde
         {(props) => <Node {...props} dragWidth={dragWidth} />}
       </Tree>
     </div>
+    </BulkSelectionContext.Provider>
   )
 }
 
