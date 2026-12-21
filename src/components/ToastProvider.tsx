@@ -1,12 +1,8 @@
 import React from "react";
 import { Toaster, ToastBar } from "react-hot-toast";
 import { CheckCircle2, XCircle, Info } from "lucide-react";
-import { useTheme } from "~context/ThemeContext";
 
 const ToastProvider: React.FC = () => {
-  const { effectiveTheme } = useTheme();
-  const isDark = effectiveTheme === "dark";
-
   return (
     <Toaster
       position="top-center"
@@ -16,15 +12,14 @@ const ToastProvider: React.FC = () => {
       toastOptions={{
         duration: 3000,
         style: {
-          background: "var(--bg-surface)",
+          background: "var(--bg-popover)",
+          border: "1px solid var(--border-subtle)",
           color: "var(--text-primary)",
-          borderRadius: "8px",
-          padding: "12px 16px",
+          borderRadius: "10px",
+          padding: "8px 12px",
           fontSize: "13px",
           fontFamily: "var(--font-sans)",
-          boxShadow: isDark
-            ? "0 4px 12px rgba(0, 0, 0, 0.4)"
-            : "0 4px 12px rgba(0, 0, 0, 0.15)",
+          boxShadow: "var(--shadow-popover)",
         },
       }}
     >
@@ -39,24 +34,24 @@ const ToastProvider: React.FC = () => {
           }}
         >
           {({ message }) => (
-            <div className="organizer-flex organizer-items-center organizer-gap-3">
+            <div className="organizer-flex organizer-items-center organizer-gap-2">
               {t.type === "success" && (
                 <CheckCircle2
-                  size={20}
+                  size={16}
                   style={{ color: "var(--color-primary)" }}
                   className="organizer-flex-shrink-0"
                 />
               )}
               {t.type === "error" && (
                 <XCircle
-                  size={20}
-                  style={{ color: "#b3261e" }}
+                  size={16}
+                  style={{ color: "var(--color-danger)" }}
                   className="organizer-flex-shrink-0"
                 />
               )}
               {t.type !== "success" && t.type !== "error" && (
                 <Info
-                  size={20}
+                  size={16}
                   style={{ color: "var(--color-primary)" }}
                   className="organizer-flex-shrink-0"
                 />

@@ -13,10 +13,10 @@ interface ChatItemProps {
 const ChatItem: React.FC<ChatItemProps> = ({ chat, isSelected, onToggle }) => {
   return (
     <div
-      className="organizer-flex organizer-items-start organizer-gap-3 organizer-p-2 hover:organizer-bg-bg-surface-hover organizer-rounded-md organizer-cursor-pointer organizer-group"
+      className="organizer-flex organizer-items-start organizer-gap-2.5 organizer-px-2 organizer-py-1.5 hover:organizer-bg-bg-hover organizer-rounded-lg organizer-cursor-pointer organizer-group"
       onClick={() => onToggle(chat.id)}
     >
-      <div className="organizer-pt-1">
+      <div className="organizer-pt-0.5">
         <div
           className={`organizer-w-4 organizer-h-4 organizer-rounded-sm organizer-bg-bg-input organizer-border organizer-border-border-default organizer-flex organizer-items-center organizer-justify-center organizer-transition-colors ${isSelected
             ? "!organizer-bg-primary !organizer-border-primary"
@@ -39,8 +39,8 @@ const ChatItem: React.FC<ChatItemProps> = ({ chat, isSelected, onToggle }) => {
           )}
         </div>
       </div>
-      <div className="organizer-flex-1 organizer-min-w-0 organizer-gap-2 organizer-flex organizer-flex-col">
-        <div className="organizer-text-sm organizer-text-text-primary organizer-font-medium organizer-break-words">
+      <div className="organizer-flex-1 organizer-min-w-0 organizer-gap-0.5 organizer-flex organizer-flex-col">
+        <div className="organizer-text-sm organizer-text-text-primary organizer-break-words">
           {chat.title}
         </div>
         {chat.date && (

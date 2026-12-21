@@ -1,7 +1,7 @@
 {
   "name": "gemfolders",
   "displayName": "__MSG_extensionName__",
-  "version": "2.0.5",
+  "version": "2.0.7",
   "description": "__MSG_extensionDescription__",
   "author": "Emirhan Keskin",
   "scripts": {
@@ -15,7 +15,9 @@
     "package:edge": "pnpm build:edge && plasmo package --target=edge-mv3",
     "package:firefox": "pnpm build:firefox && plasmo package --target=firefox-mv3",
     "package:all": "pnpm package:chrome && pnpm package:edge && pnpm package:firefox",
-    "test": "jest"
+    "test": "jest",
+    "screenshots": "node scripts/screenshots/run.mjs",
+    "screenshots:test-frame": "node scripts/screenshots/frame.mjs --self-test"
   },
   "dependencies": {
     "@plasmohq/storage": "^1.15.0",
