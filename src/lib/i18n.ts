@@ -18,6 +18,7 @@ export const LANGUAGE_OPTIONS: {
 const en = {
   shareUsageData: "Share anonymous usage data",
   shareUsageDataHelp: "Feature usage counts only. Never your chats, titles or folder names.",
+  domBreakageNotice: "Gemini's layout may have changed — a fix is on the way.",
   folders: "Folders",
   bookmarks: "Bookmarks",
   account: "Account",
@@ -142,6 +143,7 @@ type Dictionary = Record<TranslationKey, string>
 const es: Dictionary = {
   shareUsageData: "Compartir datos de uso anónimos",
   shareUsageDataHelp: "Solo recuentos de uso de funciones. Nunca tus chats, títulos ni nombres de carpetas.",
+  domBreakageNotice: "Es posible que el diseño de Gemini haya cambiado: ya estamos preparando una solución.",
   folders: "Carpetas",
   bookmarks: "Marcadores",
   account: "Cuenta",
@@ -263,6 +265,7 @@ const es: Dictionary = {
 const de: Dictionary = {
   shareUsageData: "Anonyme Nutzungsdaten teilen",
   shareUsageDataHelp: "Nur Nutzungszahlen von Funktionen. Niemals deine Chats, Titel oder Ordnernamen.",
+  domBreakageNotice: "Das Layout von Gemini hat sich möglicherweise geändert – eine Lösung ist unterwegs.",
   folders: "Ordner",
   bookmarks: "Lesezeichen",
   account: "Konto",
@@ -385,6 +388,7 @@ const de: Dictionary = {
 const tr: Dictionary = {
   shareUsageData: "Anonim kullanım verilerini paylaş",
   shareUsageDataHelp: "Yalnızca özellik kullanım sayıları. Sohbetlerin, başlıkların veya klasör adların asla gönderilmez.",
+  domBreakageNotice: "Gemini'nin arayüzü değişmiş olabilir — düzeltme yolda.",
   folders: "Klasörler",
   bookmarks: "Yer imleri",
   account: "Hesap",

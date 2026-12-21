@@ -1,3 +1,6 @@
+import { track } from "~lib/analytics"
+import type { DomComponent, DomSelectorKey } from "~lib/analyticsSchema"
+
 const CONVERSATION_ROW_SELECTORS = [
   '[data-test-id="conversation"]',
   ".conversation",
@@ -653,3 +656,178 @@ export const waitForConversationElements = (
     }, pollIntervalMs)
   })
 }
+
+// ---------------------------------------------------------------------------
+// DOM breakage alarm
+//
+// Every Gemini anchor we depend on has a stable UPPER_SNAKE name. Only that
+// name is ever reported: never the selector string, never page text.
+// ---------------------------------------------------------------------------
+
+export const GEMINI_SELECTORS = {
+  SIDE_NAV: SIDEBAR_ROOT_SELECTORS,
+  CONVERSATIONS_LIST: RECENTS_SECTION_SELECTORS,
+  CONVERSATION_ITEM: CONVERSATION_ROW_SELECTORS,
+  CHAT_ACTIONS_MENU: ACTIONS_CONTAINER_SELECTORS,
+  CONVERSATION_MENU_PANEL: [CONVERSATION_MENU_PANEL_SELECTOR]
+} as const satisfies Partial<Record<DomSelectorKey, readonly string[]>>
+
+/** How long after the Gemini app has loaded an anchor may stay missing. */
+export const DOM_ANCHOR_TIMEOUT_MS = 10_000
+const DOM_ANCHOR_POLL_MS = 500
+
+/** How long a clicked conversation menu may take to appear. */
+export const NATIVE_MENU_TIMEOUT_MS = 3_000
+export const NATIVE_MENU_POLL_MS = 100
+
+/** Window event fired (once per component) when an anchor is missing. */
+export const DOM_BREAKAGE_EVENT = "gemfolders-dom-breakage"
+
+/**
+ * Returns the key of the missing anchor, or null when everything the
+ * component needs is present (or there is nothing to check yet).
+ */
+export type DomAnchorProbe = () => DomSelectorKey | null
+
+const reportedComponents = new Set<DomComponent>()
+
+/** Reports a missing anchor at most once per component per page session. */
+export const reportDomInjectionFailure = (
+  component: DomComponent,
+  selectorKey: DomSelectorKey
+): boolean => {
+  if (reportedComponents.has(component)) return false
+  reportedComponents.add(component)
+
+  try {
+    track("dom_injection_failed", { component, selector_key: selectorKey })
+  } catch {
+    // Analytics must never break the page.
+  }
+
+  try {
+    globalThis.dispatchEvent?.(
+      new CustomEvent(DOM_BREAKAGE_EVENT, { detail: { component } })
+    )
+  } catch {
+    // ignore
+  }
+
+  return true
+}
+
+/** Test helper: forget which components were already reported. */
+export const resetDomInjectionReports = () => {
+  reportedComponents.clear()
+}
+
+const runProbe = (probe: DomAnchorProbe): DomSelectorKey | null | undefined => {
+  try {
+    return probe()
+  } catch {
+    // A probe that throws tells us nothing; never let it crash a watcher.
+    return undefined
+  }
+}
+
+const whenAppLoaded = (callback: () => void): (() => void) => {
+  if (typeof document === "undefined" || document.readyState === "complete") {
+    callback()
+    return () => undefined
+  }
+  const onLoad = () => callback()
+  globalThis.addEventListener("load", onLoad, { once: true })
+  return () => globalThis.removeEventListener("load", onLoad)
+}
+
+/**
+ * Watches one anchor. If the probe has not succeeded once within
+ * `timeoutMs` after the app has loaded, a single `dom_injection_failed`
+ * event is sent for the component. Returns a function that stops watching.
+ * Never throws.
+ */
+export const watchDomAnchor = (
+  component: DomComponent,
+  probe: DomAnchorProbe,
+  timeoutMs = DOM_ANCHOR_TIMEOUT_MS,
+  pollMs = DOM_ANCHOR_POLL_MS
+): (() => void) => {
+  let interval: ReturnType<typeof setInterval> | null = null
+  let timeout: ReturnType<typeof setTimeout> | null = null
+  let stopped = false
+
+  const stop = () => {
+    stopped = true
+    if (interval !== null) clearInterval(interval)
+    if (timeout !== null) clearTimeout(timeout)
+    interval = null
+    timeout = null
+  }
+
+  const start = () => {
+    if (stopped) return
+    if (reportedComponents.has(component)) {
+      stop()
+      return
+    }
+
+    interval = setInterval(() => {
+      if (runProbe(probe) === null) stop()
+    }, pollMs)
+
+    timeout = setTimeout(() => {
+      const missing = runProbe(probe)
+      stop()
+      if (missing) reportDomInjectionFailure(component, missing)
+    }, timeoutMs)
+  }
+
+  let cancelLoadWait: () => void = () => undefined
+  try {
+    cancelLoadWait = whenAppLoaded(start)
+  } catch {
+    // never crash the caller
+  }
+
+  return () => {
+    cancelLoadWait()
+    stop()
+  }
+}
+
+// --- Probes ---------------------------------------------------------------
+
+/** The folder widget needs the sidebar and a recents/notebooks boundary. */
+export const probeFolderWidgetAnchor: DomAnchorProbe = () => {
+  if (!getSidebarRoot()) return "SIDE_NAV"
+  return findFolderWidgetInjectionPoint() ? null : "CONVERSATIONS_LIST"
+}
+
+/** The conversation list (recents section or chat history block). */
+export const probeConversationListAnchor: DomAnchorProbe = () => {
+  const sidebar = getSidebarRoot()
+  if (!sidebar) return "SIDE_NAV"
+  if (findRecentsSectionContainer()) return null
+  if (queryConversationElements().length > 0) return null
+  for (const selector of CHAT_HISTORY_FALLBACK_SELECTORS) {
+    if (sidebar.querySelector(selector)) return null
+  }
+  return "CONVERSATIONS_LIST"
+}
+
+/**
+ * Sidebar action buttons need each conversation row's native actions
+ * container. With no rows (e.g. a brand-new account) there is nothing to
+ * check, so this stays healthy instead of raising a false alarm.
+ */
+export const probeSidebarActionsAnchor: DomAnchorProbe = () => {
+  const rows = queryConversationElements()
+  if (rows.length === 0) return null
+  return rows.some((row) => findConversationActionsContainer(row))
+    ? null
+    : "CHAT_ACTIONS_MENU"
+}
+
+/** After a conversation menu trigger is clicked, the menu panel must open. */
+export const probeConversationMenuPanel: DomAnchorProbe = () =>
+  findNativeMenuPanel() ? null : "CONVERSATION_MENU_PANEL"

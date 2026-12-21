@@ -36,7 +36,8 @@ export const DOM_SELECTOR_KEYS = [
   "CHAT_ACTIONS_MENU",
   "SIDEBAR_HEADER",
   "PROMPT_INPUT",
-  "GEMS_LIST"
+  "GEMS_LIST",
+  "CONVERSATION_MENU_PANEL"
 ] as const
 export type DomSelectorKey = (typeof DOM_SELECTOR_KEYS)[number]
 
