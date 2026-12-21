@@ -8,7 +8,9 @@
     "dev": "plasmo dev",
     "build": "plasmo build",
     "package": "plasmo package",
-    "test": "jest"
+    "test": "jest",
+    "screenshots": "node scripts/screenshots/run.mjs",
+    "screenshots:test-frame": "node scripts/screenshots/frame.mjs --self-test"
   },
   "dependencies": {
     "@plasmohq/storage": "^1.15.0",
