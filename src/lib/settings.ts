@@ -7,6 +7,7 @@ export interface Settings {
   hideAddToFolderFromSidebar: boolean
   sidebarButtonPosition: "top" | "bottom"
   hasSeenOnboarding: boolean
+  shareUsageData: boolean
 }
 
 const SETTINGS_KEY = "gemfolders-organizer-settings"
@@ -19,7 +20,8 @@ export const DEFAULT_SETTINGS: Settings = {
   hideFoldersFromSidebar: false,
   hideAddToFolderFromSidebar: false,
   sidebarButtonPosition: "bottom",
-  hasSeenOnboarding: false
+  hasSeenOnboarding: false,
+  shareUsageData: true
 }
 
 export const getSettings = (): Promise<Settings> => {

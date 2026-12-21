@@ -5,6 +5,7 @@ import toast from "react-hot-toast"
 
 import { useModal } from "../../context/ModalContext"
 import { useSettings } from "../../context/SettingsContext"
+import { track } from "../../lib/analytics"
 import { useI18n } from "../../lib/i18n"
 import LanguageSelect from "../ui/LanguageSelect"
 
@@ -14,6 +15,9 @@ const OnboardingModal: React.FC = () => {
   const { t } = useI18n()
 
   const handleChoice = async (hideFolders: boolean) => {
+    track("onboarding_completed", {
+      mode: hideFolders ? "extension_only" : "integrated"
+    })
     await updateSettings({
       hideFoldersFromSidebar: hideFolders,
       hasSeenOnboarding: true,

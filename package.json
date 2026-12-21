@@ -50,7 +50,8 @@
   "manifest": {
     "host_permissions": [
       "https://gemini.google.com/*",
-      "https://jqiqlsdtubcacdfyxbqz.supabase.co/*"
+      "https://jqiqlsdtubcacdfyxbqz.supabase.co/*",
+      "https://eu.i.posthog.com/*"
     ],
     "oauth2": {
       "client_id": "408933441627-l33jd7askcnii7jtv2gn2eifc9pocdm2.apps.googleusercontent.com",

@@ -1,4 +1,5 @@
 import { useState } from "react"
+import { MAGIC_LINK_PENDING_KEY } from "~context/AuthContext"
 import toast from "react-hot-toast"
 import { Send } from "lucide-react"
 
@@ -19,6 +20,7 @@ function MagicLinkLogin() {
         email,
       })
       if (error) throw error
+      chrome.storage.local.set({ [MAGIC_LINK_PENDING_KEY]: Date.now() })
       toast.success(t("magicSent"))
     } catch (error) {
       toast.error(error.error_description || error.message)

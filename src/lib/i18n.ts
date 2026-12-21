@@ -16,6 +16,8 @@ export const LANGUAGE_OPTIONS: {
 ]
 
 const en = {
+  shareUsageData: "Share anonymous usage data",
+  shareUsageDataHelp: "Feature usage counts only. Never your chats, titles or folder names.",
   folders: "Folders",
   bookmarks: "Bookmarks",
   account: "Account",
@@ -139,6 +141,8 @@ type TranslationKey = keyof typeof en
 type Dictionary = Record<TranslationKey, string>
 
 const es: Dictionary = {
+  shareUsageData: "Compartir datos de uso anónimos",
+  shareUsageDataHelp: "Solo recuentos de uso de funciones. Nunca tus chats, títulos ni nombres de carpetas.",
   folders: "Carpetas",
   bookmarks: "Marcadores",
   account: "Cuenta",
@@ -259,6 +263,8 @@ const es: Dictionary = {
 }
 
 const de: Dictionary = {
+  shareUsageData: "Anonyme Nutzungsdaten teilen",
+  shareUsageDataHelp: "Nur Nutzungszahlen von Funktionen. Niemals deine Chats, Titel oder Ordnernamen.",
   folders: "Ordner",
   bookmarks: "Lesezeichen",
   account: "Konto",
@@ -380,6 +386,8 @@ const de: Dictionary = {
 }
 
 const tr: Dictionary = {
+  shareUsageData: "Anonim kullanım verilerini paylaş",
+  shareUsageDataHelp: "Yalnızca özellik kullanım sayıları. Sohbetlerin, başlıkların veya klasör adların asla gönderilmez.",
   folders: "Klasörler",
   bookmarks: "Yer imleri",
   account: "Hesap",
