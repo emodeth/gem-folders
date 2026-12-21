@@ -1,4 +1,4 @@
-import { ArrowRight, Check, X } from "lucide-react"
+import { ArrowRight, X } from "lucide-react"
 import React, { useState } from "react"
 import toast from "react-hot-toast"
 
@@ -13,6 +13,7 @@ import { useI18n } from "../../lib/i18n"
 import { TRIAL_DAYS } from "../../lib/paywall"
 import { usePaywallTracking } from "../../lib/usePaywallTracking"
 import GoogleIcon from "../ui/GoogleIcon"
+import { CheckDot } from "./paywallUi"
 
 const SignInPaywallModal: React.FC = () => {
   const { onClose, onOpen, data } = useModal()
@@ -69,11 +70,11 @@ const SignInPaywallModal: React.FC = () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="gemfolders-sign-in-title"
-      className="organizer-relative organizer-w-[420px] organizer-max-w-[calc(100vw-32px)] organizer-overflow-hidden organizer-rounded-md organizer-bg-bg-background organizer-text-text-primary organizer-shadow-2xl">
-      <div className="organizer-flex organizer-items-center organizer-justify-between organizer-px-5 organizer-pb-2 organizer-pt-4">
+      className="organizer-relative organizer-w-[420px] organizer-max-w-[calc(100vw-32px)] organizer-overflow-hidden organizer-rounded-2xl organizer-border organizer-border-border-default organizer-bg-bg-background organizer-text-text-primary organizer-shadow-2xl">
+      <div className="organizer-flex organizer-items-center organizer-justify-between organizer-pb-1 organizer-pl-6 organizer-pr-4 organizer-pt-4">
         <h2
           id="gemfolders-sign-in-title"
-          className="organizer-text-balance organizer-text-lg organizer-font-semibold">
+          className="organizer-text-balance organizer-text-[15px] organizer-font-semibold">
           {t("signInForMore")}
         </h2>
         <button
@@ -124,16 +125,16 @@ const SignInPaywallModal: React.FC = () => {
       </div>
 
       <div className="organizer-px-6 organizer-pb-5">
-        <div className="organizer-mb-4 organizer-flex organizer-items-start organizer-gap-2">
-          <div className="organizer-mt-0.5">
-            <div className="organizer-rounded-full organizer-bg-[var(--color-primary)]/20 organizer-p-1">
-              <Check
-                aria-hidden="true"
-                size={12}
-                className="organizer-text-[var(--color-primary)]"
-              />
-            </div>
+        {isTrialFlow && (
+          <div className="organizer-mb-4 organizer-flex organizer-items-center organizer-gap-2">
+            <CheckDot />
+            <span className="organizer-text-pretty organizer-text-xs organizer-text-text-secondary">
+              {t("signInTrialHint", { days: TRIAL_DAYS })}
+            </span>
           </div>
+        )}
+        <div className="organizer-mb-4 organizer-flex organizer-items-center organizer-gap-2">
+          <CheckDot />
           <span className="organizer-text-pretty organizer-text-xs organizer-text-text-secondary">
             {t("instantUnlockPrefix")}
             <span className="organizer-font-bold organizer-text-text-primary">
@@ -142,23 +143,6 @@ const SignInPaywallModal: React.FC = () => {
             {t("sentencePeriod")}
           </span>
         </div>
-
-        {isTrialFlow && (
-          <div className="organizer-mb-4 organizer-flex organizer-items-start organizer-gap-2">
-            <div className="organizer-mt-0.5">
-              <div className="organizer-rounded-full organizer-bg-[var(--color-primary)]/20 organizer-p-1">
-                <Check
-                  aria-hidden="true"
-                  size={12}
-                  className="organizer-text-[var(--color-primary)]"
-                />
-              </div>
-            </div>
-            <span className="organizer-text-pretty organizer-text-xs organizer-text-text-secondary">
-              {t("signInTrialHint", { days: TRIAL_DAYS })}
-            </span>
-          </div>
-        )}
 
         <button
           type="button"
