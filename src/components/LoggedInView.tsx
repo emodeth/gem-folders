@@ -67,7 +67,7 @@ const LoggedInView: React.FC<LoggedInViewProps> = ({ user }) => {
           </span>
           <button
             onClick={handleLogout}
-            className="organizer-bg-bg-surface-hover organizer-text-text-primary organizer-text-xs organizer-px-3 organizer-py-1.5 organizer-rounded-lg hover:organizer-opacity-80 organizer-transition-opacity">
+            className="organizer-bg-bg-button-surface organizer-text-text-primary organizer-text-xs organizer-px-3 organizer-py-1.5 organizer-rounded-lg hover:organizer-opacity-80 organizer-transition-opacity">
             {t("logout")}
           </button>
         </div>
@@ -75,7 +75,7 @@ const LoggedInView: React.FC<LoggedInViewProps> = ({ user }) => {
         {isPro && (
           <button
             onClick={handleManageAccount}
-            className="organizer-w-full organizer-bg-bg-surface-hover organizer-text-text-primary organizer-text-sm organizer-p-4  organizer-py-3 organizer-font-semibold organizer-rounded-lg hover:organizer-opacity-80 organizer-transition-opacity">
+            className="organizer-w-full organizer-bg-bg-button-surface organizer-text-text-primary organizer-text-sm organizer-px-3 organizer-py-1.5 organizer-font-medium organizer-rounded-lg hover:organizer-opacity-80 organizer-transition-opacity">
             {t("manageAccount")}
           </button>
 
@@ -83,7 +83,7 @@ const LoggedInView: React.FC<LoggedInViewProps> = ({ user }) => {
         {!isPro && (
           <button
             onClick={() => onOpen('paywall')}
-            className="organizer-w-full organizer-bg-primary organizer-text-white organizer-font-medium organizer-py-2 organizer-rounded-lg hover:organizer-bg-primary-hover organizer-transition-colors">
+            className="organizer-w-full organizer-bg-primary organizer-text-white organizer-text-sm organizer-font-medium organizer-py-1.5 organizer-rounded-lg hover:organizer-bg-primary-hover organizer-transition-colors">
             {t("upgrade")}
           </button>
         )}

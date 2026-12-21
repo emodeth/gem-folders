@@ -17,18 +17,18 @@ const MoveChatModalItem: React.FC<MoveChatModalItemProps> = ({
 
   return (
     <div
-      className="organizer-group organizer-flex organizer-items-center organizer-justify-between organizer-px-3 organizer-py-2 organizer-cursor-pointer organizer-rounded-md organizer-transition-shadow organizer-mb-1.5 hover:organizer-shadow-md organizer-h-8"
+      className="organizer-group organizer-flex organizer-items-center organizer-justify-between organizer-px-2 organizer-cursor-pointer organizer-rounded-md organizer-transition-opacity organizer-mb-1 hover:organizer-opacity-90 organizer-h-7"
       style={{ backgroundColor: bgColor }}
       onClick={() => onSelect(folder.id)}
     >
       <span
-        className="organizer-text-sm organizer-font-medium organizer-truncate organizer-text-text-folder group-hover:organizer-text-text-folder-hover organizer-transition-colors"
+        className="organizer-text-sm organizer-font-semibold organizer-truncate organizer-text-text-folder group-hover:organizer-text-text-folder-hover organizer-transition-colors"
         style={{ color: textColor }}
       >
         {folder.name}
       </span>
       <span
-        className="organizer-text-xs organizer-opacity-80 organizer-font-semibold organizer-text-text-folder group-hover:organizer-text-text-folder-hover organizer-transition-colors"
+        className="organizer-text-xs organizer-shrink-0 organizer-ml-2 organizer-font-semibold organizer-text-text-folder group-hover:organizer-text-text-folder-hover organizer-transition-colors"
         style={{ color: textColor }}
       >
         {itemCount} {itemCount === 1 ? "item" : "items"}

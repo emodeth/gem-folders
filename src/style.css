@@ -9,8 +9,9 @@
   --bg-surface: #171717;
   --bg-surface-hover: #272727;
   --bg-card: #1e1f20;
-  --bg-input: #2a2a2c;
-  --bg-input-focus: #303030;
+  /* Translucent so inputs read on both the sidebar and popover surfaces */
+  --bg-input: rgba(255, 255, 255, 0.06);
+  --bg-input-focus: rgba(255, 255, 255, 0.1);
   --bg-button-surface: #444746;
   --font-sans: "Google Sans", "Google Sans Text", -apple-system,
     BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -31,6 +32,13 @@
   --tooltip-text: #f2f2f2;
 
   --bg-switch-off: #444746;
+
+  /* State layer for hovered rows / ghost buttons */
+  --bg-hover: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --shadow-popover: 0 2px 6px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --color-danger: #f2b8b5;
+  --bg-danger-hover: rgba(242, 184, 181, 0.12);
 }
 
 [data-theme="light"] {
@@ -60,6 +68,12 @@
   --tooltip-text: #f2f2f2;
 
   --bg-switch-off: #747775;
+
+  --bg-hover: rgba(31, 31, 31, 0.08);
+  --border-subtle: rgba(31, 31, 31, 0.1);
+  --shadow-popover: 0 1px 3px rgba(0, 0, 0, 0.12), 0 6px 20px rgba(0, 0, 0, 0.12);
+  --color-danger: #b3261e;
+  --bg-danger-hover: rgba(179, 38, 30, 0.08);
 }
 
 #plasmo-shadow-container {
@@ -183,6 +197,8 @@
   scrollbar-gutter: stable;
 }
 
-.organizer-overflow-x-hidden > div {
+/* react-arborist sets inline overflow on its inner scroller. Scoped to the
+   tree so it cannot clip other elements (e.g. modal shadows). */
+.gemfolders-tree > div {
   overflow-x: hidden !important;
 }
