@@ -32,10 +32,10 @@ interface SidebarProps {
 const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const { t } = useI18n();
   const allTabs: { id: TabType; icon: React.ReactNode; label: string }[] = [
-    { id: "folders", icon: <Folders size={18} />, label: t("folders") },
-    { id: "bookmarks", icon: <Bookmark size={18} />, label: t("bookmarks") },
-    { id: "account", icon: <User size={18} />, label: t("account") },
-    { id: "settings", icon: <Settings size={18} />, label: t("settings") },
+    { id: "folders", icon: <Folders size={16} />, label: t("folders") },
+    { id: "bookmarks", icon: <Bookmark size={16} />, label: t("bookmarks") },
+    { id: "account", icon: <User size={16} />, label: t("account") },
+    { id: "settings", icon: <Settings size={16} />, label: t("settings") },
   ];
   const tabs = allTabs.filter((tab) => AUTH_ENABLED || tab.id !== "account");
   const disabledTabs: string[] = [];
@@ -64,18 +64,18 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
 
   return (
     <div
-      className={`organizer-px-6 organizer-py-8 organizer-fixed organizer-top-0 organizer-right-0 organizer-h-full organizer-w-96 organizer-transform organizer-transition-transform organizer-duration-300 organizer-ease-in-out organizer-z-[9999] organizer-flex organizer-flex-col organizer-bg-bg-background ${isOpen ? "organizer-translate-x-0" : "organizer-translate-x-full"
+      className={`organizer-px-4 organizer-py-4 organizer-fixed organizer-top-0 organizer-right-0 organizer-h-full organizer-w-[340px] organizer-border-l organizer-border-border-subtle organizer-transform organizer-transition-transform organizer-duration-300 organizer-ease-in-out organizer-z-[9999] organizer-flex organizer-flex-col organizer-bg-bg-background ${isOpen ? "organizer-translate-x-0" : "organizer-translate-x-full"
         }`}
     >
       <div className="organizer-flex organizer-items-center  ">
         <Tooltip text={t("hide")} position="bottom">
           <button
             onClick={onClose}
-            className="organizer-group organizer-rounded-lg organizer-text-text-primary hover:organizer-text-text-secondary organizer-p-2"
+            className="organizer-group organizer-flex organizer-h-7 organizer-w-7 organizer-items-center organizer-justify-center organizer-rounded-full organizer-text-text-secondary hover:organizer-bg-bg-hover hover:organizer-text-text-primary"
           >
-            <span className="organizer-relative organizer-block organizer-h-[18px] organizer-w-[18px]">
-              <PanelRight className="organizer-absolute organizer-inset-0 organizer-opacity-100 organizer-transition-opacity organizer-duration-100 group-hover:organizer-opacity-0" size={18} />
-              <PanelRightClose className="organizer-absolute organizer-inset-0 organizer-opacity-0 organizer-transition-opacity organizer-duration-100 group-hover:organizer-opacity-100" size={18} />
+            <span className="organizer-relative organizer-block organizer-h-4 organizer-w-4">
+              <PanelRight className="organizer-absolute organizer-inset-0 organizer-opacity-100 organizer-transition-opacity organizer-duration-100 group-hover:organizer-opacity-0" size={16} />
+              <PanelRightClose className="organizer-absolute organizer-inset-0 organizer-opacity-0 organizer-transition-opacity organizer-duration-100 group-hover:organizer-opacity-100" size={16} />
             </span>
           </button>
         </Tooltip>
@@ -90,15 +90,15 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         </div>
       </div>
 
-      <div className="organizer-mt-4">
-        <h2 className="organizer-text-text-primary organizer-font-semibold organizer-text-lg organizer-mb-2">
+      <div className="organizer-mt-2">
+        <h2 className="organizer-text-text-primary organizer-font-medium organizer-text-base organizer-mb-2">
           {currentTabLabel}
         </h2>
       </div>
 
       <TrialEndingBanner />
 
-      <div className="organizer-flex-1 organizer-overflow-y-auto">
+      <div className="organizer-flex-1 organizer-overflow-y-auto organizer-overflow-x-hidden">
         {renderTabContent()}
       </div>
 

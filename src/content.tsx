@@ -13,6 +13,7 @@ import { SubscriptionProvider } from "~context/SubscriptionContext"
 import { TierLimitsProvider } from "~context/TierLimitsContext"
 import { ThemeWrapper } from "~components/ThemeWrapper"
 import ToastProvider from "~components/ToastProvider"
+import DomBreakageNotice from "~components/DomBreakageNotice"
 import {
   setupAuthListener,
   setupSidebarActionButtons
@@ -149,6 +150,7 @@ const PlasmoOverlay = () => {
           <ThemeProvider>
             <ThemeWrapper>
               <ToastProvider />
+              <DomBreakageNotice />
               <ModalProvider>
                 <FolderProvider>
                   <BookmarkProvider>

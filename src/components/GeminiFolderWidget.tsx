@@ -136,12 +136,12 @@ const GeminiFolderWidget: React.FC<GeminiFolderWidgetProps> = ({
       `}</style>
       <div className="organizer-flex organizer-flex-col organizer-h-auto organizer-font-sans organizer-scrollbar-gutter-stable animate-fadeIn">
         <div className="gemfolders-folder-widget-visible-content">
-          <div className="organizer-flex organizer-items-center organizer-justify-between organizer-px-2 organizer-py-2 organizer-pl-[14px]">
+          <div className="organizer-flex organizer-items-center organizer-justify-between organizer-px-2 organizer-py-1 organizer-pl-[14px]">
             <div className="organizer-flex organizer-items-center organizer-gap-2 organizer-cursor-pointer">
               <span className="organizer-text-sm organizer-font-medium organizer-text-text-secondary">
                 {t("folders")}
               </span>
-              <Tooltip text={t("hideFromSidebar")} position="bottom">
+              <Tooltip text={t("hideFromSidebar")} position="top">
                 <div
                   className="organizer-flex organizer-items-center organizer-justify-center"
                   onClick={(e) => {
@@ -159,22 +159,23 @@ const GeminiFolderWidget: React.FC<GeminiFolderWidgetProps> = ({
                 </div>
               </Tooltip>
             </div>
-            <Tooltip text={t("createFolder")} position="left">
+            <Tooltip text={t("createFolder")} position="top" align="end">
               <Button
                 variant="icon"
+                size="sm"
                 onClick={handleCreateFolder}
                 className="organizer-text-text-secondary hover:organizer-text-text-folder-hover">
-                <Plus size={16} />
+                <Plus size={14} />
               </Button>
             </Tooltip>
           </div>
 
-          <div className="organizer-px-2 organizer-pb-2 organizer-pl-[14px]">
+          <div className="organizer-px-2 organizer-pb-1.5 organizer-pl-[14px]">
             <Input
               type="text"
               placeholder={t("search")}
-              className="organizer-rounded-lg"
               variant="ghost"
+              size="sm"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />

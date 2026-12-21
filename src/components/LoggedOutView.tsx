@@ -34,14 +34,14 @@ const LoggedOutView: React.FC = () => {
 
   return (
     <div className="organizer-flex organizer-flex-col organizer-h-full organizer-px-1">
-      <div className="organizer-mb-6">
-        <h3 className="organizer-text-text-primary organizer-font-bold organizer-text-sm organizer-mb-2">
+      <div className="organizer-mb-4">
+        <h3 className="organizer-text-text-primary organizer-font-medium organizer-text-sm organizer-mb-2">
           {t("connectGoogle")}
         </h3>
         <button
           onClick={handleGoogleSignIn}
           disabled={isLoading}
-          className="organizer-w-full organizer-bg-bg-surface-hover organizer-text-sm organizer-text-text-primary organizer-font-medium organizer-py-2 organizer-rounded-md organizer-flex organizer-items-center organizer-justify-center organizer-gap-2 hover:organizer-opacity-90 organizer-transition-opacity organizer-cursor-pointer disabled:organizer-opacity-50 disabled:organizer-cursor-not-allowed"
+          className="organizer-w-full organizer-bg-bg-button-surface organizer-text-sm organizer-text-text-primary organizer-font-medium organizer-py-1.5 organizer-rounded-lg organizer-flex organizer-items-center organizer-justify-center organizer-gap-2 hover:organizer-opacity-90 organizer-transition-opacity organizer-cursor-pointer disabled:organizer-opacity-50 disabled:organizer-cursor-not-allowed"
         >
           <GoogleIcon size={18} />
           <span>{isLoading ? t("signingIn") : t("signInGoogle")}</span>

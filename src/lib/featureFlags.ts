@@ -23,3 +23,11 @@ export const PRO_UPCOMING_FEATURES: { id: ProFeatureId; status: ProFeatureStatus
   { id: "export", status: "soon" },
   { id: "bulk_actions", status: "soon" }
 ]
+
+// Shows a calm, dismissible notice (at most once per day) when an expected
+// Gemini DOM anchor is missing. Detection and reporting run regardless.
+export const DOM_BREAKAGE_NOTICE_ENABLED = true
+
+// Opens a "What's new" tab after an extension update. Off by default so
+// updates stay silent.
+export const WHATS_NEW_TAB_ENABLED = false
