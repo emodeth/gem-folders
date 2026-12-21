@@ -1,4 +1,4 @@
-import { Check, Sparkles, X } from "lucide-react"
+import { X } from "lucide-react"
 import React, { useMemo, useState } from "react"
 import toast from "react-hot-toast"
 
@@ -19,6 +19,7 @@ import {
 import { useI18n, type TranslationKey } from "../../lib/i18n"
 import { selectPaywallHeadline, TRIAL_DAYS } from "../../lib/paywall"
 import { usePaywallTracking } from "../../lib/usePaywallTracking"
+import { CheckDot, highlightPro, primaryTint } from "./paywallUi"
 import {
   buildCheckoutUrl,
   SUBSCRIPTION_PLANS,
@@ -40,6 +41,8 @@ const CORE_BENEFITS: TranslationKey[] = [
   "benefitSync"
 ]
 
+const LIMIT_REASONS = new Set(["folder_limit", "subfolder_limit", "bookmark_limit"])
+
 const formatPrice = (plan: SubscriptionPlan) => `$${plan.price.toFixed(2)}`
 
 const findPlan = (id: PlanId) =>
@@ -58,24 +61,42 @@ const PaywallModal: React.FC = () => {
     startTrial
   } = useSubscription()
   const [isStartingTrial, setIsStartingTrial] = useState(false)
+  const [selectedPlanId, setSelectedPlanId] = useState<PlanId>(
+    PAYWALL_PRIMARY_PLAN
+  )
   usePaywallTracking("paywall", data?.reason)
 
+  const reason = toPaywallReason(data?.reason)
   const headline = selectPaywallHeadline(data?.reason, {
     totalFolderCount,
     bookmarkCount
   })
   const chatCount = useMemo(() => countChatsInFolders(folders), [folders])
 
-  const primaryPlan = findPlan(PAYWALL_PRIMARY_PLAN)
-  const otherPlan = findPlan(
-    PAYWALL_PRIMARY_PLAN === "lifetime" ? "monthly" : "lifetime"
-  )
+  const lifetimePlan = findPlan("lifetime")
+  const monthlyPlan = findPlan("monthly")
+  const selectedPlan = selectedPlanId === "lifetime" ? lifetimePlan : monthlyPlan
 
   // Anonymous users can't start a trial yet: they sign in first and come back.
-  const cameForTrial = toPaywallReason(data?.reason) === "trial_offer"
+  const cameForTrial = reason === "trial_offer"
   const showTrialCta =
     !isPro &&
     (!user || trialAvailable || (cameForTrial && isSubscriptionLoading))
+
+  const plural = (n: number, one: TranslationKey, other: TranslationKey) =>
+    t(n === 1 ? one : other, { count: n })
+
+  let progressLine: string | null = null
+  if (reason === "bookmark_limit" && bookmarkCount > 0) {
+    progressLine = t("paywallProgressBookmarks", {
+      bookmarks: plural(bookmarkCount, "countBookmarkOne", "countBookmarkOther")
+    })
+  } else if (totalFolderCount > 0) {
+    progressLine = t("paywallProgress", {
+      folders: plural(totalFolderCount, "countFolderOne", "countFolderOther"),
+      chats: plural(chatCount, "countChatOne", "countChatOther")
+    })
+  }
 
   const openCheckout = (plan: SubscriptionPlan) => {
     track("plan_clicked", {
@@ -112,30 +133,48 @@ const PaywallModal: React.FC = () => {
     }
   }
 
-  const planSubtitle = (plan: SubscriptionPlan) =>
-    plan.id === "lifetime" ? t("lifetimeSubtitle") : t("monthlySubtitle")
+  const buyLabel =
+    selectedPlanId === "lifetime"
+      ? t("buyLifetimeFor", { price: formatPrice(lifetimePlan) })
+      : t("subscribeMonthlyFor", { price: formatPrice(monthlyPlan) })
+  const continueLabel =
+    selectedPlanId === "lifetime"
+      ? t("continueWithLifetime")
+      : t("continueWithMonthly")
 
-  const otherPlanLabel =
-    otherPlan.id === "lifetime"
-      ? t("otherPlanLifetime", { price: formatPrice(otherPlan) })
-      : t("otherPlanMonthly", { price: formatPrice(otherPlan) })
-
-  const plural = (n: number, one: TranslationKey, other: TranslationKey) =>
-    t(n === 1 ? one : other, { count: n })
+  const planOptions: {
+    id: PlanId
+    plan: SubscriptionPlan
+    name: string
+    subtitle: string
+  }[] = [
+    {
+      id: "lifetime",
+      plan: lifetimePlan,
+      name: t("planLifetime"),
+      subtitle: t("lifetimeSubtitle")
+    },
+    {
+      id: "monthly",
+      plan: monthlyPlan,
+      name: t("planMonthly"),
+      subtitle: t("monthlySubtitle")
+    }
+  ]
 
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-labelledby="gemfolders-paywall-title"
-      className="organizer-relative organizer-max-h-[calc(100vh-32px)] organizer-w-[460px] organizer-max-w-[calc(100vw-32px)] organizer-overflow-y-auto organizer-rounded-md organizer-border organizer-border-border-default organizer-bg-bg-surface organizer-text-text-primary organizer-shadow-2xl">
-      <div className="organizer-flex organizer-items-center organizer-justify-between organizer-p-4 organizer-pb-2">
+      className="organizer-relative organizer-max-h-[calc(100vh-32px)] organizer-w-[440px] organizer-max-w-[calc(100vw-32px)] organizer-overflow-y-auto organizer-rounded-2xl organizer-border organizer-border-border-default organizer-bg-bg-background organizer-text-text-primary organizer-shadow-2xl">
+      <div className="organizer-flex organizer-items-center organizer-justify-between organizer-pb-1 organizer-pl-6 organizer-pr-4 organizer-pt-4">
         <div className="organizer-flex organizer-items-center organizer-gap-2">
-          <span className="organizer-text-sm organizer-font-semibold organizer-text-text-secondary">
+          <span className="organizer-text-[15px] organizer-font-semibold">
             {t("paywallTitle")}
           </span>
           {ACTIVE_DISCOUNT_CODE && (
-            <span className="organizer-rounded-full organizer-bg-[var(--color-primary)] organizer-px-2 organizer-py-0.5 organizer-text-[11px] organizer-font-semibold organizer-text-white">
+            <span className="organizer-rounded-full organizer-bg-[var(--color-primary)] organizer-px-2 organizer-py-[3px] organizer-text-[11px] organizer-font-semibold organizer-leading-none organizer-text-white">
               {t("launchOffer")}
             </span>
           )}
@@ -144,132 +183,154 @@ const PaywallModal: React.FC = () => {
           type="button"
           onClick={onClose}
           aria-label={t("close")}
-          className="organizer-rounded-full organizer-p-1 organizer-transition-colors hover:organizer-bg-bg-surface-hover">
-          <X size={20} className="organizer-text-text-secondary" />
+          className="organizer-flex organizer-h-10 organizer-w-10 organizer-items-center organizer-justify-center organizer-rounded-full organizer-text-text-secondary organizer-transition-colors hover:organizer-bg-bg-surface-hover hover:organizer-text-text-primary">
+          <X size={18} />
         </button>
       </div>
 
-      <div className="organizer-mb-5 organizer-px-6 organizer-text-center">
+      <div className="organizer-flex organizer-flex-col organizer-gap-1.5 organizer-px-6 organizer-text-center">
+        {LIMIT_REASONS.has(reason) && (
+          <p className="organizer-text-[13px] organizer-text-text-secondary">
+            {t("freeLimitReached")}
+          </p>
+        )}
         <h1
           id="gemfolders-paywall-title"
-          className="organizer-text-balance organizer-text-xl organizer-font-bold">
-          {t(headline.key, headline.vars)}
+          className="organizer-text-balance organizer-text-xl organizer-font-bold organizer-tracking-tight">
+          {highlightPro(t(headline.key, headline.vars))}
         </h1>
-        {totalFolderCount > 0 && (
-          <p className="organizer-mt-1 organizer-text-sm organizer-text-text-secondary">
-            {t("paywallProgress", {
-              folders: plural(totalFolderCount, "countFolderOne", "countFolderOther"),
-              chats: plural(chatCount, "countChatOne", "countChatOther")
-            })}
+        {progressLine && (
+          <p className="organizer-text-[13px] organizer-text-text-secondary">
+            {progressLine}
           </p>
         )}
       </div>
 
-      <div className="organizer-space-y-3 organizer-px-6">
-        {showTrialCta && (
+      <div
+        role="radiogroup"
+        aria-label={t("choosePlan")}
+        className="organizer-flex organizer-flex-col organizer-gap-2.5 organizer-px-6 organizer-pt-5">
+        {planOptions.map((option) => {
+          const selected = option.id === selectedPlanId
+          return (
+            <label
+              key={option.id}
+              style={selected ? { backgroundColor: primaryTint(10) } : undefined}
+              className={`organizer-flex organizer-cursor-pointer organizer-items-center organizer-gap-3 organizer-rounded-xl organizer-transition-colors ${
+                selected
+                  ? "organizer-border-2 organizer-border-[var(--color-primary)] organizer-px-[15px] organizer-py-[13px]"
+                  : "organizer-border organizer-border-border-default organizer-px-4 organizer-py-3.5 hover:organizer-bg-bg-surface-hover"
+              }`}>
+              <input
+                type="radio"
+                name="gemfolders-plan"
+                value={option.id}
+                checked={selected}
+                onChange={() => setSelectedPlanId(option.id)}
+                style={
+                  selected
+                    ? {
+                        borderColor: "var(--color-primary)",
+                        backgroundColor: "var(--color-primary)",
+                        boxShadow: "inset 0 0 0 3px var(--bg-background)"
+                      }
+                    : { borderColor: "var(--text-muted)" }
+                }
+                className="organizer-m-0 organizer-h-[18px] organizer-w-[18px] organizer-shrink-0 organizer-cursor-pointer organizer-appearance-none organizer-rounded-full organizer-border-2 organizer-bg-transparent focus-visible:organizer-outline focus-visible:organizer-outline-2 focus-visible:organizer-outline-offset-2 focus-visible:organizer-outline-[var(--color-primary)]"
+              />
+              <span className="organizer-flex organizer-flex-1 organizer-flex-col organizer-gap-0.5 organizer-text-left">
+                <span className="organizer-flex organizer-items-center organizer-gap-2 organizer-text-[15px] organizer-font-semibold">
+                  {option.name}
+                  {option.id === "lifetime" && (
+                    <span className="organizer-rounded-full organizer-bg-[var(--color-primary)] organizer-px-2 organizer-py-[3px] organizer-text-[11px] organizer-font-semibold organizer-leading-none organizer-text-white">
+                      {t("bestValue")}
+                    </span>
+                  )}
+                </span>
+                <span className="organizer-text-xs organizer-text-text-secondary">
+                  {option.subtitle}
+                </span>
+              </span>
+              <span className="organizer-whitespace-nowrap organizer-text-lg organizer-font-bold organizer-tabular-nums">
+                {formatPrice(option.plan)}
+                {option.id === "monthly" && (
+                  <span className="organizer-text-xs organizer-font-medium organizer-text-text-secondary">
+                    {t("perMonth")}
+                  </span>
+                )}
+              </span>
+            </label>
+          )
+        })}
+      </div>
+
+      <div className="organizer-flex organizer-flex-col organizer-gap-2.5 organizer-px-6 organizer-pt-4">
+        {showTrialCta ? (
           <>
             <button
               type="button"
               onClick={handleStartTrial}
               disabled={isStartingTrial || (!!user && isSubscriptionLoading)}
-              className="organizer-flex organizer-min-h-11 organizer-w-full organizer-items-center organizer-justify-center organizer-gap-2 organizer-rounded-lg organizer-bg-primary organizer-px-4 organizer-py-3 organizer-text-sm organizer-font-semibold organizer-text-white organizer-transition-colors hover:organizer-bg-primary-hover disabled:organizer-cursor-not-allowed disabled:organizer-opacity-60">
-              <Sparkles size={16} aria-hidden="true" />
+              className="organizer-min-h-[46px] organizer-rounded-xl organizer-bg-primary organizer-px-4 organizer-text-[15px] organizer-font-semibold organizer-text-white organizer-transition-colors hover:organizer-bg-primary-hover disabled:organizer-cursor-not-allowed disabled:organizer-opacity-60">
               {isStartingTrial
                 ? t("startingTrial")
-                : t("tryProFree", { days: TRIAL_DAYS })}
+                : cameForTrial
+                  ? t("startMyTrial")
+                  : t("startFreeTrial", { days: TRIAL_DAYS })}
+            </button>
+            <button
+              type="button"
+              onClick={() => openCheckout(selectedPlan)}
+              className="organizer-min-h-11 organizer-rounded-xl organizer-border organizer-border-border-default organizer-bg-transparent organizer-px-4 organizer-text-sm organizer-font-semibold organizer-text-text-primary organizer-transition-colors hover:organizer-bg-bg-surface-hover">
+              {buyLabel}
             </button>
             <p className="organizer-text-center organizer-text-xs organizer-text-text-secondary">
-              {t("trialNoCard")}
+              {t("trialNoCharge")}
             </p>
-            <div className="organizer-pt-1 organizer-text-center organizer-text-xs organizer-font-semibold organizer-uppercase organizer-tracking-wider organizer-text-text-tertiary">
-              {t("orGetProNow")}
-            </div>
           </>
-        )}
-
-        <button
-          type="button"
-          onClick={() => openCheckout(primaryPlan)}
-          className="organizer-flex organizer-w-full organizer-flex-col organizer-items-center organizer-justify-center organizer-rounded-xl organizer-border-2 organizer-border-[var(--color-primary)] organizer-bg-bg-surface organizer-p-4 organizer-transition-colors hover:organizer-bg-bg-surface-hover">
-          <div className="organizer-mb-1 organizer-text-xs organizer-font-bold organizer-uppercase organizer-tracking-wider organizer-text-text-secondary">
-            {primaryPlan.id === "lifetime" ? t("planLifetime") : t("planMonthly")}
-          </div>
-          <div className="organizer-flex organizer-items-baseline organizer-gap-1">
-            <span className="organizer-text-2xl organizer-font-bold">
-              {formatPrice(primaryPlan)}
-            </span>
-            {primaryPlan.id === "monthly" && (
-              <span className="organizer-text-sm organizer-text-text-secondary">
-                {t("perMonth")}
-              </span>
-            )}
-          </div>
-          <div className="organizer-text-xs organizer-text-text-secondary">
-            {planSubtitle(primaryPlan)}
-          </div>
-        </button>
-
-        <div className="organizer-text-center organizer-text-xs organizer-text-text-secondary">
-          <span>{t("otherOptions")}: </span>
+        ) : (
           <button
             type="button"
-            onClick={() => openCheckout(otherPlan)}
-            className="organizer-underline organizer-underline-offset-2 hover:organizer-text-text-primary">
-            {otherPlanLabel}
+            onClick={() => openCheckout(selectedPlan)}
+            className="organizer-min-h-[46px] organizer-rounded-xl organizer-bg-primary organizer-px-4 organizer-text-[15px] organizer-font-semibold organizer-text-white organizer-transition-colors hover:organizer-bg-primary-hover">
+            {continueLabel}
           </button>
-        </div>
-
-        <p className="organizer-text-center organizer-text-xs organizer-text-text-tertiary">
-          {t("pricesExcludeTax")}
-        </p>
+        )}
       </div>
 
-      <div className="organizer-p-6 organizer-pb-7">
-        <div className="organizer-mb-2 organizer-text-sm organizer-font-bold organizer-text-[var(--color-primary)]">
-          {t("whatYouGet")}
-        </div>
-        <ul className="organizer-mb-5 organizer-space-y-1.5">
-          {CORE_BENEFITS.map((key) => (
-            <li
-              key={key}
-              className="organizer-flex organizer-items-center organizer-gap-2 organizer-text-sm">
-              <Check
-                size={14}
-                aria-hidden="true"
-                className="organizer-shrink-0 organizer-text-[var(--color-primary)]"
-              />
-              {t(key)}
-            </li>
-          ))}
-          {PRO_UPCOMING_FEATURES.map((feature) => (
-            <li
-              key={feature.id}
-              className="organizer-flex organizer-items-center organizer-gap-2 organizer-text-sm">
-              <Check
-                size={14}
-                aria-hidden="true"
-                className="organizer-shrink-0 organizer-text-[var(--color-primary)]"
-              />
-              <span>{t(FEATURE_LABELS[feature.id])}</span>
-              <span
-                className={`organizer-rounded-full organizer-px-1.5 organizer-py-0.5 organizer-text-[10px] organizer-font-semibold ${
-                  feature.status === "new"
-                    ? "organizer-bg-[var(--color-primary)] organizer-text-white"
-                    : "organizer-bg-bg-surface-hover organizer-text-text-secondary"
-                }`}>
-                {feature.status === "new" ? t("badgeNew") : t("badgeComingSoon")}
+      <ul className="organizer-mx-6 organizer-mt-5 organizer-flex organizer-flex-col organizer-gap-2.5 organizer-border-t organizer-border-border-default organizer-pt-4">
+        {CORE_BENEFITS.map((key) => (
+          <li
+            key={key}
+            className="organizer-flex organizer-items-center organizer-gap-2 organizer-text-[13px]">
+            <CheckDot />
+            {t(key)}
+          </li>
+        ))}
+        {PRO_UPCOMING_FEATURES.map((feature) => (
+          <li
+            key={feature.id}
+            className="organizer-flex organizer-items-center organizer-gap-2 organizer-text-[13px]">
+            <CheckDot />
+            <span className="organizer-min-w-0 organizer-flex-1 organizer-truncate">
+              {t(FEATURE_LABELS[feature.id])}
+            </span>
+            {feature.status === "new" ? (
+              <span className="organizer-rounded-full organizer-bg-[var(--color-primary)] organizer-px-1.5 organizer-py-[3px] organizer-text-[10px] organizer-font-semibold organizer-leading-none organizer-text-white">
+                {t("badgeNew")}
               </span>
-            </li>
-          ))}
-        </ul>
+            ) : (
+              <span className="organizer-whitespace-nowrap organizer-rounded-full organizer-bg-bg-surface-hover organizer-px-1.5 organizer-py-[3px] organizer-text-[10px] organizer-font-semibold organizer-leading-none organizer-text-text-secondary">
+                {t("badgeComingSoon")}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
 
-        <div className="organizer-text-sm organizer-font-bold organizer-text-[var(--color-primary)]">
-          {t("supportIndie")}
-        </div>
-        <div className="organizer-text-xs organizer-leading-relaxed organizer-text-text-secondary">
-          {t("supportIndieHelp")}
-        </div>
-      </div>
+      <p className="organizer-px-6 organizer-pb-5 organizer-pt-4 organizer-text-center organizer-text-[11px] organizer-text-text-secondary">
+        {t("pricesExcludeTax")}
+      </p>
     </div>
   )
 }
