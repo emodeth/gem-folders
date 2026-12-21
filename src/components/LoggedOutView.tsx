@@ -53,7 +53,7 @@ const LoggedOutView: React.FC = () => {
       <button
         onClick={handleGoogleSignIn}
         disabled={isLoading}
-        className="organizer-w-full organizer-bg-bg-surface-hover organizer-text-sm organizer-text-text-primary organizer-font-medium organizer-py-2 organizer-rounded-md organizer-flex organizer-items-center organizer-justify-center organizer-gap-2 hover:organizer-opacity-90 organizer-transition-opacity organizer-cursor-pointer disabled:organizer-opacity-50 disabled:organizer-cursor-not-allowed"
+        className="organizer-w-full organizer-bg-bg-button-surface organizer-text-sm organizer-text-text-primary organizer-font-medium organizer-py-1.5 organizer-rounded-lg organizer-flex organizer-items-center organizer-justify-center organizer-gap-2 hover:organizer-opacity-90 organizer-transition-opacity organizer-cursor-pointer disabled:organizer-opacity-50 disabled:organizer-cursor-not-allowed"
       >
         <GoogleIcon size={18} />
         <span>{isLoading ? t("signingIn") : t("signInGoogle")}</span>

@@ -16,8 +16,17 @@ interface LoggedInViewProps {
 const LoggedInView: React.FC<LoggedInViewProps> = ({ user }) => {
   const { onOpen } = useModal()
   const { logout } = useAuth()
-  const { isPro, accessLevel, isLoading: isSubscriptionLoading } = useSubscription()
-  const { t } = useI18n()
+  const {
+    isPro,
+    isTrial,
+    trialEndsAt,
+    accessLevel,
+    isLoading: isSubscriptionLoading
+  } = useSubscription()
+  const { t, language } = useI18n()
+  // An unexpired trial counts as Pro for limits, but there is no Polar
+  // account to manage yet, so trial users still see the upgrade button.
+  const isPaid = isPro && !isTrial
 
   const handleLogout = async () => {
     await logout()
@@ -33,10 +42,28 @@ const LoggedInView: React.FC<LoggedInViewProps> = ({ user }) => {
       )
     }
 
-    if (accessLevel === "lifetime" || accessLevel === "yearly" || accessLevel === "pro") {
+    if (accessLevel === "trial") {
+      return (
+        <div className="organizer-flex organizer-items-center organizer-gap-2">
+          <span className="organizer-font-semibold organizer-bg-[var(--color-primary)] organizer-text-white organizer-text-xs organizer-px-2 organizer-py-1 organizer-rounded organizer-w-fit">
+            {t("proTrial")}
+          </span>
+          {trialEndsAt && (
+            <span className="organizer-text-xs organizer-text-text-secondary">
+              {t("trialEndsOn", {
+                date: trialEndsAt.toLocaleDateString(language, {
+                  month: "short",
+                  day: "numeric"
+                })
+              })}
+            </span>
+          )}
+        </div>
+      )
+    } else if (accessLevel === "lifetime" || accessLevel === "yearly" || accessLevel === "pro") {
       return (
         <span className="organizer-font-semibold organizer-bg-[var(--color-primary)] organizer-text-white organizer-text-xs organizer-px-2 organizer-py-1 organizer-rounded organizer-w-fit">
-          Superuser
+          {t("superuser")}
         </span>
       )
     } else if (accessLevel === "free") {
@@ -67,23 +94,23 @@ const LoggedInView: React.FC<LoggedInViewProps> = ({ user }) => {
           </span>
           <button
             onClick={handleLogout}
-            className="organizer-bg-bg-surface-hover organizer-text-text-primary organizer-text-xs organizer-px-3 organizer-py-1.5 organizer-rounded-lg hover:organizer-opacity-80 organizer-transition-opacity">
+            className="organizer-bg-bg-button-surface organizer-text-text-primary organizer-text-xs organizer-px-3 organizer-py-1.5 organizer-rounded-lg hover:organizer-opacity-80 organizer-transition-opacity">
             {t("logout")}
           </button>
         </div>
 
-        {isPro && (
+        {isPaid && (
           <button
             onClick={handleManageAccount}
-            className="organizer-w-full organizer-bg-bg-surface-hover organizer-text-text-primary organizer-text-sm organizer-p-4  organizer-py-3 organizer-font-semibold organizer-rounded-lg hover:organizer-opacity-80 organizer-transition-opacity">
+            className="organizer-w-full organizer-bg-bg-button-surface organizer-text-text-primary organizer-text-sm organizer-px-3 organizer-py-1.5 organizer-font-medium organizer-rounded-lg hover:organizer-opacity-80 organizer-transition-opacity">
             {t("manageAccount")}
           </button>
 
         )}
-        {!isPro && (
+        {!isPaid && (
           <button
-            onClick={() => onOpen('paywall')}
-            className="organizer-w-full organizer-bg-primary organizer-text-white organizer-font-medium organizer-py-2 organizer-rounded-lg hover:organizer-bg-primary-hover organizer-transition-colors">
+            onClick={() => onOpen('paywall', { reason: 'upgrade_click' })}
+            className="organizer-w-full organizer-bg-primary organizer-text-white organizer-text-sm organizer-font-medium organizer-py-1.5 organizer-rounded-lg hover:organizer-bg-primary-hover organizer-transition-colors">
             {t("upgrade")}
           </button>
         )}

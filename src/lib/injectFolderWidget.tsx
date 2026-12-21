@@ -16,6 +16,8 @@ import cssText from "data-text:~style.css";
 import { getSettings, type Settings } from "./settings";
 import {
   findFolderWidgetInjectionPoint,
+  probeFolderWidgetAnchor,
+  watchDomAnchor,
   type FolderWidgetInjectionPoint
 } from "./geminiDom";
 
@@ -75,6 +77,13 @@ const getShadowStyles = () => {
       width: 100%;
       padding: 8px 0 16px 0;
       display: block;
+      position: relative;
+    }
+
+    /* Tooltips open above the header; lift the widget over the Gemini rows
+       that precede it so they can't paint on top of the tooltip. */
+    :host(:hover) {
+      z-index: 1;
     }
 
     :host > div {
@@ -281,6 +290,8 @@ export const injectFolderWidget = (): boolean => {
     const spinnerStyle = document.createElement("style");
     spinnerStyle.id = spinnerStyleId;
     spinnerStyle.textContent = `
+      side-navigation-content mat-spinner,
+      side-navigation-content mat-progress-spinner,
       side-navigation mat-spinner,
       side-navigation mat-progress-spinner,
       [role="navigation"] mat-spinner,
@@ -314,28 +325,39 @@ export const setupFolderWidgetInjection = () => {
   if (isSetup) return;
   isSetup = true;
 
+  watchDomAnchor("folder_widget", probeFolderWidgetAnchor);
+
   getSettings().then((s) => {
     cachedSettings = s;
     applySettings(s);
   });
 
-  injectFolderWidget();
+  try {
+    injectFolderWidget();
+  } catch {
+    // Retried by the observer below.
+  }
 
   const syncWidget = () => {
     widgetSyncFrame = null;
 
-    const injectionPoint = findInjectionPoint();
-    if (!injectionPoint) return;
+    try {
+      const injectionPoint = findInjectionPoint();
+      if (!injectionPoint) return;
 
-    const existingWidget = document.getElementById(
-      WIDGET_CONTAINER_ID
-    ) as HTMLDivElement | null;
-    if (existingWidget) {
-      repositionWidget(existingWidget, injectionPoint);
-      return;
+      const existingWidget = document.getElementById(
+        WIDGET_CONTAINER_ID
+      ) as HTMLDivElement | null;
+      if (existingWidget) {
+        repositionWidget(existingWidget, injectionPoint);
+        return;
+      }
+
+      injectFolderWidget();
+    } catch {
+      // A missing or reshaped anchor must never break the page; the
+      // breakage alarm reports it instead.
     }
-
-    injectFolderWidget();
   };
 
   const scheduleWidgetSync = () => {

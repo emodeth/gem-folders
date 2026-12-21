@@ -9,6 +9,7 @@ import { useTierLimits } from "../../context/TierLimitsContext"
 import { Button } from "../ui/Button"
 import { Input } from "../ui/Input"
 import { useI18n } from "~lib/i18n"
+import { POPOVER_SURFACE } from "./ModalShell"
 
 const AddSubfolderModal: React.FC = () => {
   const { onClose, data } = useModal()
@@ -33,7 +34,7 @@ const AddSubfolderModal: React.FC = () => {
       const modalRect = modalRef.current.getBoundingClientRect()
       const modalWidth = modalRect.width || 215
       const modalHeight = modalRect.height || 150
-      const gap = 2
+      const gap = 6
 
       let newLeft = buttonRect.left - modalWidth - gap
       let newTop = buttonRect.top
@@ -100,7 +101,7 @@ const AddSubfolderModal: React.FC = () => {
     <div
       ref={modalRef}
       style={style}
-      className="organizer-w-[215px] organizer-bg-bg-background organizer-rounded-md organizer-p-4 organizer-shadow-lg modal-animate-fade"
+      className={`organizer-w-[215px] organizer-p-3 modal-animate-fade ${POPOVER_SURFACE}`}
       onClick={(e) => e.stopPropagation()}
       onMouseDown={(e) => e.stopPropagation()}>
       <form onSubmit={handleSubmit}>
@@ -110,12 +111,13 @@ const AddSubfolderModal: React.FC = () => {
           value={folderName}
           onChange={(e) => setFolderName(e.target.value)}
           variant="ghost"
-          className="organizer-mb-3 organizer-rounded-lg"
+          size="sm"
+          className="organizer-mb-2"
           autoFocus
         />
         <Button
           type="submit"
-          className="organizer-w-full organizer-font-medium organizer-py-2 organizer-text-sm">
+          className="organizer-w-full">
           {t("addSubfolder")}
         </Button>
       </form>

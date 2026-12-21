@@ -7,7 +7,11 @@ import {
   findNativeMenuPanel,
   findTemplateMenuItem,
   getConversationFromActionsButton,
-  isConversationMenuTrigger
+  isConversationMenuTrigger,
+  NATIVE_MENU_POLL_MS,
+  NATIVE_MENU_TIMEOUT_MS,
+  probeConversationMenuPanel,
+  watchDomAnchor
 } from "./geminiDom"
 import {
   ADD_TO_FOLDER_MENU_LABEL,
@@ -26,6 +30,7 @@ import {
   type Folder
 } from "./storage"
 import { supabase } from "./supabase"
+import { hasActiveAccess } from "../types/subscription"
 
 const GEMFOLDERS_MENU_ITEM_ATTR = "data-gemfolders-menu-item"
 const INJECTED_CLASS_NAMES = {
@@ -54,6 +59,7 @@ let contextClearTimeout: ReturnType<typeof setTimeout> | null = null
 let injectionTimeouts: ReturnType<typeof setTimeout>[] = []
 let injectionGeneration = 0
 let isInjecting = false
+let stopMenuPanelWatch: (() => void) | null = null
 
 const USER_ACCESS_CACHE_TTL = 5 * 60 * 1000
 
@@ -92,10 +98,8 @@ const checkUserProStatus = async (): Promise<boolean> => {
       .eq("user_id", session.user.id)
       .single()
 
-    const isPro =
-      userAccess?.access_status === "lifetime" ||
-      (userAccess?.current_period_end &&
-        new Date(userAccess.current_period_end) > new Date())
+    // Lifetime, or any unexpired period (paid subscription or 7-day trial).
+    const isPro = hasActiveAccess(userAccess)
 
     userAccessCache = { isPro: !!isPro, checkedAt: Date.now() }
     return !!isPro
@@ -541,6 +545,14 @@ const handleActionsMenuClick = (target: EventTarget | null) => {
   lastInjectedKey = null
   injectionGeneration++
 
+  stopMenuPanelWatch?.()
+  stopMenuPanelWatch = watchDomAnchor(
+    "native_menu",
+    probeConversationMenuPanel,
+    NATIVE_MENU_TIMEOUT_MS,
+    NATIVE_MENU_POLL_MS
+  )
+
   // Defer injection until after Gemini opens the menu.
   setTimeout(() => {
     if (!pendingMenuContext) return
@@ -598,9 +610,13 @@ export const setupNativeMenuInjection = async () => {
   settingsCache = await getSettings()
   await checkUserProStatus()
 
-  document.addEventListener("click", (event) =>
-    handleActionsMenuClick(event.target)
-  )
+  document.addEventListener("click", (event) => {
+    try {
+      handleActionsMenuClick(event.target)
+    } catch {
+      // A reshaped menu must never break Gemini's own click handling.
+    }
+  })
 
   chrome.storage.onChanged.addListener((changes, areaName) => {
     if (areaName !== "local") return

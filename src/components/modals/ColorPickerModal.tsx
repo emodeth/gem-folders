@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from "react";
 import toast from "react-hot-toast";
-import { X } from "lucide-react";
 import { useModal } from "~context/ModalContext";
 import { Button } from "../ui/Button";
+import { ModalCard, ModalFooter, ModalHeader } from "./ModalShell";
 import { isLightColor, PRESET_COLORS } from "../../constants/colors";
 import { useI18n } from "~lib/i18n";
 
@@ -27,31 +27,20 @@ const ColorPickerModal: React.FC = () => {
   };
 
   return (
-    <div
-      className="organizer-w-[520px] organizer-bg-bg-background organizer-rounded-lg organizer-shadow-2xl organizer-overflow-hidden"
-      onClick={(e) => e.stopPropagation()}
-    >
-      <div className="organizer-flex organizer-items-center organizer-justify-between organizer-p-5 organizer-pb-2">
-        <div className="organizer-text-lg organizer-font-medium organizer-text-text-primary">{t("changeFolderColor")}</div>
-        <button
-          className="organizer-text-text-primary hover:organizer-text-text-primary organizer-transition-colors"
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
-      </div>
+    <ModalCard className="organizer-w-[440px]">
+      <ModalHeader title={t("changeFolderColor")} onClose={onClose} />
 
-      <div className="organizer-px-5 organizer-pb-4">
-        <div className="organizer-mb-4">
-          <span className="organizer-block organizer-text-sm organizer-font-medium organizer-text-text-primary organizer-mb-1">{t("preview")}</span>
+      <div className="organizer-px-4 organizer-pb-2">
+        <div className="organizer-mb-3">
+          <span className="organizer-block organizer-text-xs organizer-font-medium organizer-text-text-secondary organizer-mb-1">{t("preview")}</span>
           <div
-            className="organizer-w-full organizer-h-8 organizer-p-2 organizer-rounded organizer-flex organizer-items-center organizer-justify-between organizer-text-text-folder"
+            className="organizer-w-full organizer-h-7 organizer-px-2 organizer-rounded-md organizer-flex organizer-items-center organizer-justify-between organizer-text-text-folder"
             style={{
               backgroundColor: selectedColor,
               color: isLightColor(selectedColor) ? "#1f1f1f" : "#fff"
             }}
           >
-            <div className="organizer-font-medium organizer-text-sm">{folderName || t("folderName")}</div>
+            <div className="organizer-font-semibold organizer-text-sm">{folderName || t("folderName")}</div>
             {itemCount ? (
               <span className="organizer-text-xs organizer-font-semibold organizer-opacity-90">
                 {itemCount} {t(itemCount === 1 ? "item" : "items")}
@@ -60,16 +49,16 @@ const ColorPickerModal: React.FC = () => {
           </div>
         </div>
 
-        <div className="organizer-h-px organizer-bg-border-default organizer-mb-4" />
+        <div className="organizer-h-px organizer-bg-border-subtle organizer-mb-3" />
 
-        <div className="organizer-grid organizer-grid-cols-9 organizer-gap-x-1 organizer-gap-y-4">
+        <div className="organizer-grid organizer-grid-cols-10 organizer-gap-x-1 organizer-gap-y-3">
           {PRESET_COLORS.map((group, groupIndex) => (
             <div key={`color-group-${groupIndex}`} className="organizer-flex organizer-flex-col organizer-gap-[2px]">
               {group.map((color) => (
                 <button
                   key={color}
-                  className={`organizer-w-10 organizer-h-6 organizer-rounded-sm organizer-transition-all ${selectedColor === color
-                    ? "organizer-ring-2 organizer-ring-white organizer-ring-offset-1 organizer-ring-offset-bg-background"
+                  className={`organizer-w-full organizer-h-5 organizer-rounded-sm organizer-border organizer-border-border-subtle organizer-transition-all ${selectedColor === color
+                    ? "organizer-ring-2 organizer-ring-text-primary organizer-ring-offset-1 organizer-ring-offset-bg-popover"
                     : "hover:organizer-opacity-80"
                     }`}
                   style={{ backgroundColor: color }}
@@ -83,15 +72,15 @@ const ColorPickerModal: React.FC = () => {
         </div>
       </div>
 
-      <div className="organizer-p-5 organizer-pt-2 organizer-flex organizer-justify-end organizer-gap-3">
+      <ModalFooter>
         <Button variant="cancel" onClick={onClose}>
           {t("cancel")}
         </Button>
         <Button onClick={handleSave}>
           {t("save")}
         </Button>
-      </div>
-    </div>
+      </ModalFooter>
+    </ModalCard>
   );
 };
 
