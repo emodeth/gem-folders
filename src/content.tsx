@@ -13,6 +13,7 @@ import { SubscriptionProvider } from "~context/SubscriptionContext"
 import { TierLimitsProvider } from "~context/TierLimitsContext"
 import { ThemeWrapper } from "~components/ThemeWrapper"
 import ToastProvider from "~components/ToastProvider"
+import DomBreakageNotice from "~components/DomBreakageNotice"
 import {
   setupAuthListener,
   setupSidebarActionButtons
@@ -24,6 +25,7 @@ import { setupRenameHandler } from "~lib/renameHandler"
 
 import Sidebar from "./components/Sidebar"
 import ModalManager from "./components/ModalManager"
+import { TrialEndedNotifier } from "./components/TrialReminders"
 import OnboardingTrigger from "./components/OnboardingTrigger"
 import SidebarButtonContainer from "./components/SidebarButtonContainer"
 
@@ -148,12 +150,14 @@ const PlasmoOverlay = () => {
           <ThemeProvider>
             <ThemeWrapper>
               <ToastProvider />
+              <DomBreakageNotice />
               <ModalProvider>
                 <FolderProvider>
                   <BookmarkProvider>
                     <ChatProvider>
                       <TierLimitsProvider>
                         <OnboardingTrigger />
+                        <TrialEndedNotifier />
                         <SidebarButtonContainer onClick={toggleSidebar} />
                         <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
                         <ModalManager enablePaywallListener={true} />

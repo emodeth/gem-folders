@@ -9,8 +9,13 @@ import React, {
 } from "react"
 
 import { setAnalyticsTier, track } from "~lib/analytics"
+import { isTrialAvailable } from "~lib/paywall"
 import { supabase } from "~lib/supabase"
-import type { AccessLevel, UserAccess } from "~types/subscription"
+import {
+  resolveAccessLevel,
+  type AccessLevel,
+  type UserAccess
+} from "~types/subscription"
 
 import { useAuth } from "./AuthContext"
 
@@ -19,7 +24,20 @@ interface SubscriptionContextType {
   isLoading: boolean
   isPro: boolean
   accessLevel: AccessLevel
+  /** True while an unexpired trial is the user's only access. */
+  isTrial: boolean
+  trialEndsAt: Date | null
+  /** Signed in, no paid access, and the trial was never used. */
+  trialAvailable: boolean
+  startTrial: () => Promise<{ granted: boolean }>
   refreshSubscription: () => Promise<void>
+}
+
+export interface StartTrialResponse {
+  granted: boolean
+  access_status: string
+  current_period_end: string | null
+  trial_used_at: string | null
 }
 
 const SubscriptionContext = createContext<SubscriptionContextType | undefined>(
@@ -117,28 +135,61 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   }, [user?.id])
 
-  const accessLevel: AccessLevel = useMemo(() => {
-    if (!userAccess) return "free"
+  // Re-evaluates access when the current period (e.g. a trial) runs out.
+  const [expiryTick, setExpiryTick] = useState(0)
+  useEffect(() => {
+    const end = userAccess?.current_period_end
+    if (!end || userAccess?.access_status === "lifetime") return
+    const ms = new Date(end).getTime() - Date.now()
+    // setTimeout overflows above ~24.8 days; longer periods are re-checked on reload.
+    if (!(ms > 0) || ms > 2 ** 31 - 1) return
+    const timer = setTimeout(() => setExpiryTick((n) => n + 1), ms + 1000)
+    return () => clearTimeout(timer)
+  }, [userAccess?.current_period_end, userAccess?.access_status])
 
-    if (userAccess.access_status === "lifetime") {
-      return "lifetime"
-    }
+  const accessLevel: AccessLevel = useMemo(
+    () => resolveAccessLevel(userAccess),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [userAccess, expiryTick]
+  )
 
-    if (userAccess.current_period_end) {
-      const endDate = new Date(userAccess.current_period_end)
-      if (endDate > new Date()) {
-        return userAccess.access_status === "premium"
-          ? "pro"
-          : userAccess.access_status
+  const isPro = accessLevel !== "free"
+  const isTrial = accessLevel === "trial"
+  const trialEndsAt = useMemo(
+    () =>
+      isTrial && userAccess?.current_period_end
+        ? new Date(userAccess.current_period_end)
+        : null,
+    [isTrial, userAccess?.current_period_end]
+  )
+  const trialAvailable = useMemo(
+    () => !isLoading && isTrialAvailable(!!user?.id, userAccess),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [isLoading, user?.id, userAccess, expiryTick]
+  )
+
+  const startTrial = useCallback(async (): Promise<{ granted: boolean }> => {
+    const {
+      data: { session }
+    } = await supabase.auth.getSession()
+    if (!session?.access_token) throw new Error("Not signed in")
+
+    const res = await fetch(
+      `${process.env.PLASMO_PUBLIC_SUPABASE_URL}/functions/v1/start-trial`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${session.access_token}`,
+          "Content-Type": "application/json"
+        }
       }
-    }
-
-    return "free"
-  }, [userAccess])
-
-  const isPro = useMemo(() => {
-    return accessLevel !== "free"
-  }, [accessLevel])
+    )
+    if (!res.ok) throw new Error(`start-trial failed (${res.status})`)
+    const body = (await res.json()) as StartTrialResponse
+    if (body.granted) track("trial_started")
+    await fetchUserAccess()
+    return { granted: body.granted === true }
+  }, [fetchUserAccess])
 
   useEffect(() => {
     if (isLoading) return
@@ -151,9 +202,23 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({
       isLoading,
       isPro,
       accessLevel,
+      isTrial,
+      trialEndsAt,
+      trialAvailable,
+      startTrial,
       refreshSubscription
     }),
-    [userAccess, isLoading, isPro, accessLevel, refreshSubscription]
+    [
+      userAccess,
+      isLoading,
+      isPro,
+      accessLevel,
+      isTrial,
+      trialEndsAt,
+      trialAvailable,
+      startTrial,
+      refreshSubscription
+    ]
   )
 
   return (

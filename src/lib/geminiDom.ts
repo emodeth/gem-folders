@@ -1,3 +1,6 @@
+import { track } from "~lib/analytics"
+import type { DomComponent, DomSelectorKey } from "~lib/analyticsSchema"
+
 const CONVERSATION_ROW_SELECTORS = [
   '[data-test-id="conversation"]',
   ".conversation",
@@ -12,24 +15,19 @@ const TITLE_SELECTORS = [
   "h3"
 ] as const
 
-// Specific sidebar hosts, newest Gemini layout first. These are safe to use
-// as-is because each one wraps the whole side navigation.
+// Order matters: real sidebar containers first. Gemini's redesigned sidebar
+// (side-navigation-v2) renders several small `mat-nav-list[role="navigation"]`
+// lists inside it, so the generic role/nav selectors must stay last or they
+// resolve to the "New chat" list instead of the whole sidebar.
 const SIDEBAR_ROOT_SELECTORS = [
-  "side-navigation-content",
-  "side-navigation-v2",
   '[data-test-id="side-nav"]',
-  "side-navigation",
+  "side-navigation-content",
   "bard-sidenav",
-  "mat-sidenav"
+  "side-navigation-v2",
+  "side-navigation",
+  '[role="navigation"]',
+  "nav"
 ] as const
-
-// Generic landmarks. Gemini renders several `role="navigation"` lists inside
-// the sidebar (the first one only holds the "New chat" button), so a match
-// here is only a starting point for locating the real sidebar root.
-const GENERIC_NAVIGATION_SELECTOR = '[role="navigation"], nav'
-
-const SIDEBAR_HISTORY_MARKER_SELECTOR =
-  '.chat-history, infinite-scroller, [data-test-id="conversation"]'
 
 const SCROLL_CONTAINER_SELECTORS = [
   "infinite-scroller.chat-history",
@@ -101,24 +99,7 @@ const getSidebarRoot = (): Element | null => {
     const element = document.querySelector(selector)
     if (element) return element
   }
-
-  const landmark = document.querySelector(GENERIC_NAVIGATION_SELECTOR)
-  if (!landmark) return null
-
-  // Climb from the landmark to the nearest ancestor that also contains the
-  // chat history, so a small action list is never mistaken for the sidebar.
-  let current: Element | null = landmark
-  while (current && current !== document.body) {
-    if (
-      current.matches(SIDEBAR_HISTORY_MARKER_SELECTOR) ||
-      current.querySelector(SIDEBAR_HISTORY_MARKER_SELECTOR)
-    ) {
-      return current
-    }
-    current = current.parentElement
-  }
-
-  return landmark
+  return null
 }
 
 export const queryConversationElements = (): HTMLElement[] => {
@@ -460,16 +441,9 @@ const RECENTS_SECTION_SELECTORS = [
   ".chat-history-list",
   '[data-test-id="conversation-list"]',
   '[data-test-id="recent-conversations"]',
-  '[data-test-id*="recent"]'
-] as const
-
-// Last-resort anchors, used only when no recents/notebooks section exists.
-// The history block sits inside the sidebar scroller, below the top action
-// lists, so inserting before it keeps the widget in the scrollable area. The
-// scroller itself can carry the `chat-history` class too, hence the `:not`.
-const CHAT_HISTORY_FALLBACK_SELECTORS = [
-  ".chat-history:not(infinite-scroller)",
-  "infinite-scroller.chat-history"
+  '[data-test-id*="recent"]',
+  "infinite-scroller.chat-history",
+  ".chat-history"
 ] as const
 
 const RECENTS_SECTION_WRAPPER_SELECTOR =
@@ -569,7 +543,10 @@ export const findRecentsSectionContainer = (): Element | null => {
       // `.chat-history-list` lives inside the expandable Recents content.
       // Anchor to the outer section so the widget is its sibling, not its
       // first list item.
-      return section.closest(RECENTS_SECTION_WRAPPER_SELECTOR) ?? section
+      const wrapper =
+        section.closest(RECENTS_SECTION_WRAPPER_SELECTOR) ??
+        section.closest(".chat-history")
+      return wrapper && sidebar.contains(wrapper) ? wrapper : section
     }
   }
 
@@ -592,16 +569,6 @@ export const findFolderWidgetInjectionPoint = (): FolderWidgetInjectionPoint | n
   const notebooksSection = findNotebooksSectionContainer()
   if (notebooksSection) {
     return { element: notebooksSection, position: "after" }
-  }
-
-  const sidebar = getSidebarRoot()
-  if (!sidebar) return null
-
-  for (const selector of CHAT_HISTORY_FALLBACK_SELECTORS) {
-    const history = sidebar.querySelector(selector)
-    if (history) {
-      return { element: history, position: "before" }
-    }
   }
 
   return null
@@ -653,3 +620,175 @@ export const waitForConversationElements = (
     }, pollIntervalMs)
   })
 }
+
+// ---------------------------------------------------------------------------
+// DOM breakage alarm
+//
+// Every Gemini anchor we depend on has a stable UPPER_SNAKE name. Only that
+// name is ever reported: never the selector string, never page text.
+// ---------------------------------------------------------------------------
+
+export const GEMINI_SELECTORS = {
+  SIDE_NAV: SIDEBAR_ROOT_SELECTORS,
+  CONVERSATIONS_LIST: RECENTS_SECTION_SELECTORS,
+  CONVERSATION_ITEM: CONVERSATION_ROW_SELECTORS,
+  CHAT_ACTIONS_MENU: ACTIONS_CONTAINER_SELECTORS,
+  CONVERSATION_MENU_PANEL: [CONVERSATION_MENU_PANEL_SELECTOR]
+} as const satisfies Partial<Record<DomSelectorKey, readonly string[]>>
+
+/** How long after the Gemini app has loaded an anchor may stay missing. */
+export const DOM_ANCHOR_TIMEOUT_MS = 10_000
+const DOM_ANCHOR_POLL_MS = 500
+
+/** How long a clicked conversation menu may take to appear. */
+export const NATIVE_MENU_TIMEOUT_MS = 3_000
+export const NATIVE_MENU_POLL_MS = 100
+
+/** Window event fired (once per component) when an anchor is missing. */
+export const DOM_BREAKAGE_EVENT = "gemfolders-dom-breakage"
+
+/**
+ * Returns the key of the missing anchor, or null when everything the
+ * component needs is present (or there is nothing to check yet).
+ */
+export type DomAnchorProbe = () => DomSelectorKey | null
+
+const reportedComponents = new Set<DomComponent>()
+
+/** Reports a missing anchor at most once per component per page session. */
+export const reportDomInjectionFailure = (
+  component: DomComponent,
+  selectorKey: DomSelectorKey
+): boolean => {
+  if (reportedComponents.has(component)) return false
+  reportedComponents.add(component)
+
+  try {
+    track("dom_injection_failed", { component, selector_key: selectorKey })
+  } catch {
+    // Analytics must never break the page.
+  }
+
+  try {
+    globalThis.dispatchEvent?.(
+      new CustomEvent(DOM_BREAKAGE_EVENT, { detail: { component } })
+    )
+  } catch {
+    // ignore
+  }
+
+  return true
+}
+
+/** Test helper: forget which components were already reported. */
+export const resetDomInjectionReports = () => {
+  reportedComponents.clear()
+}
+
+const runProbe = (probe: DomAnchorProbe): DomSelectorKey | null | undefined => {
+  try {
+    return probe()
+  } catch {
+    // A probe that throws tells us nothing; never let it crash a watcher.
+    return undefined
+  }
+}
+
+const whenAppLoaded = (callback: () => void): (() => void) => {
+  if (typeof document === "undefined" || document.readyState === "complete") {
+    callback()
+    return () => undefined
+  }
+  const onLoad = () => callback()
+  globalThis.addEventListener("load", onLoad, { once: true })
+  return () => globalThis.removeEventListener("load", onLoad)
+}
+
+/**
+ * Watches one anchor. If the probe has not succeeded once within
+ * `timeoutMs` after the app has loaded, a single `dom_injection_failed`
+ * event is sent for the component. Returns a function that stops watching.
+ * Never throws.
+ */
+export const watchDomAnchor = (
+  component: DomComponent,
+  probe: DomAnchorProbe,
+  timeoutMs = DOM_ANCHOR_TIMEOUT_MS,
+  pollMs = DOM_ANCHOR_POLL_MS
+): (() => void) => {
+  let interval: ReturnType<typeof setInterval> | null = null
+  let timeout: ReturnType<typeof setTimeout> | null = null
+  let stopped = false
+
+  const stop = () => {
+    stopped = true
+    if (interval !== null) clearInterval(interval)
+    if (timeout !== null) clearTimeout(timeout)
+    interval = null
+    timeout = null
+  }
+
+  const start = () => {
+    if (stopped) return
+    if (reportedComponents.has(component)) {
+      stop()
+      return
+    }
+
+    interval = setInterval(() => {
+      if (runProbe(probe) === null) stop()
+    }, pollMs)
+
+    timeout = setTimeout(() => {
+      const missing = runProbe(probe)
+      stop()
+      if (missing) reportDomInjectionFailure(component, missing)
+    }, timeoutMs)
+  }
+
+  let cancelLoadWait: () => void = () => undefined
+  try {
+    cancelLoadWait = whenAppLoaded(start)
+  } catch {
+    // never crash the caller
+  }
+
+  return () => {
+    cancelLoadWait()
+    stop()
+  }
+}
+
+// --- Probes ---------------------------------------------------------------
+
+/** The folder widget needs the sidebar and a recents/notebooks boundary. */
+export const probeFolderWidgetAnchor: DomAnchorProbe = () => {
+  if (!getSidebarRoot()) return "SIDE_NAV"
+  return findFolderWidgetInjectionPoint() ? null : "CONVERSATIONS_LIST"
+}
+
+/** The conversation list (recents section or chat history block). */
+export const probeConversationListAnchor: DomAnchorProbe = () => {
+  const sidebar = getSidebarRoot()
+  if (!sidebar) return "SIDE_NAV"
+  if (findRecentsSectionContainer()) return null
+  if (queryConversationElements().length > 0) return null
+  return "CONVERSATIONS_LIST"
+}
+
+/**
+ * Sidebar action buttons need each conversation row's native actions
+ * container. With no rows (e.g. a brand-new account) there is nothing to
+ * check, so this stays healthy instead of raising a false alarm.
+ */
+export const probeSidebarActionsAnchor: DomAnchorProbe = () => {
+  const rows = queryConversationElements()
+  if (rows.length === 0) return null
+  return rows.some((row) => findConversationActionsContainer(row))
+    ? null
+    : "CHAT_ACTIONS_MENU"
+}
+
+/** After a conversation menu trigger is clicked, the menu panel must open. */
+export const probeConversationMenuPanel: DomAnchorProbe = () =>
+  findNativeMenuPanel() ? null : "CONVERSATION_MENU_PANEL"

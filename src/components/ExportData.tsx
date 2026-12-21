@@ -56,7 +56,7 @@ const ExportData: React.FC = () => {
     <button
       onClick={handleExport}
       disabled={status === "exporting"}
-      className="organizer-flex organizer-items-center organizer-gap-2 organizer-px-3 organizer-py-2 organizer-rounded-md organizer-text-sm organizer-font-medium organizer-bg-bg-surface-hover organizer-text-text-primary hover:organizer-opacity-90 organizer-transition-all organizer-cursor-pointer disabled:organizer-opacity-50 disabled:organizer-cursor-not-allowed"
+      className="organizer-flex organizer-items-center organizer-gap-2 organizer-px-3 organizer-py-1.5 organizer-rounded-lg organizer-text-sm organizer-font-medium organizer-bg-bg-button-surface organizer-text-text-primary hover:organizer-opacity-90 organizer-transition-all organizer-cursor-pointer disabled:organizer-opacity-50 disabled:organizer-cursor-not-allowed"
     >
       <Icon
         size={15}
