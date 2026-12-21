@@ -24,3 +24,7 @@ export const PRO_UPCOMING_FEATURES: { id: ProFeatureId; status: ProFeatureStatus
   { id: "bulk_actions", status: "soon" },
   { id: "gems_organization", status: "soon" }
 ]
+
+// Shows a calm, dismissible notice (at most once per day) when an expected
+// Gemini DOM anchor is missing. Detection and reporting run regardless.
+export const DOM_BREAKAGE_NOTICE_ENABLED = true

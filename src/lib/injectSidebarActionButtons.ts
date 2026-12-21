@@ -5,7 +5,13 @@ import {
   findConversationActionsContainer,
   findConversationTitleElement,
   findNativeMenuPanel,
-  queryConversationElements
+  NATIVE_MENU_POLL_MS,
+  NATIVE_MENU_TIMEOUT_MS,
+  probeConversationListAnchor,
+  probeConversationMenuPanel,
+  probeSidebarActionsAnchor,
+  queryConversationElements,
+  watchDomAnchor
 } from "./geminiDom"
 import {
   ADD_TO_FOLDER_MENU_LABEL,
@@ -363,6 +369,20 @@ const createFolderButton = (
   return button
 }
 
+let stopNativeMenuWatch: (() => void) | null = null
+
+// A click on Gemini's three-dot button should open its conversation menu.
+// If it never shows up, the menu markup has likely changed.
+const watchNativeMenuOpening = () => {
+  stopNativeMenuWatch?.()
+  stopNativeMenuWatch = watchDomAnchor(
+    "native_menu",
+    probeConversationMenuPanel,
+    NATIVE_MENU_TIMEOUT_MS,
+    NATIVE_MENU_POLL_MS
+  )
+}
+
 const trackNativeMenuButton = (button: HTMLElement) => {
   if (button.dataset.gemfoldersMenuFocusHandler) return
   button.dataset.gemfoldersMenuFocusHandler = "true"
@@ -372,6 +392,7 @@ const trackNativeMenuButton = (button: HTMLElement) => {
       openNativeMenuButton = button
       nativeMenuWasOpen = false
     }
+    watchNativeMenuOpening()
   })
 }
 
@@ -540,7 +561,19 @@ const injectButtonsIntoConversation = (conversationElement: Element) => {
 }
 
 const injectButtonsIntoVisibleConversations = () => {
-  queryConversationElements().forEach(injectButtonsIntoConversation)
+  let conversations: HTMLElement[] = []
+  try {
+    conversations = queryConversationElements()
+  } catch {
+    return
+  }
+  conversations.forEach((conversation) => {
+    try {
+      injectButtonsIntoConversation(conversation)
+    } catch {
+      // One unexpected row layout must not stop the others.
+    }
+  })
 }
 
 const scheduleInjection = () => {
@@ -548,7 +581,11 @@ const scheduleInjection = () => {
   injectionFrame = requestAnimationFrame(() => {
     injectionFrame = null
     injectButtonsIntoVisibleConversations()
-    clearClosedNativeMenuFocus()
+    try {
+      clearClosedNativeMenuFocus()
+    } catch {
+      // ignore
+    }
   })
 }
 
@@ -622,6 +659,9 @@ const cleanupPreviousLayout = () => {
 export const setupSidebarActionButtons = async () => {
   if (isSetup) return
   isSetup = true
+
+  watchDomAnchor("conversation_list", probeConversationListAnchor)
+  watchDomAnchor("sidebar_actions", probeSidebarActionsAnchor)
 
   cleanupPreviousLayout()
   removeInjectedMenuItems()
