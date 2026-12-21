@@ -152,6 +152,15 @@ const en = {
   whatsNewSeeChangelog: "See what's new",
   createFirstFolder: "Create your first folder",
   createFirstFolderHelp: "Folders keep your Gemini chats tidy. Start with one for a project or topic.",
+  googleWebAuthUnavailable: "Google sign-in isn't available in this browser yet. Sign in with an email link from the Account tab in the Gemfolders sidebar instead.",
+  magicRecommended: "Recommended for this browser",
+  orSignInWithGoogle: "Or sign in with Google",
+  upgradeTitle: "Upgrade Gemfolders",
+  upgradeSubtitle: "Unlimited folders, bookmarks and more. Payment opens in a new tab.",
+  upgradeLifetime: "Lifetime: $29.99 one-time",
+  upgradeMonthly: "Monthly: $3.99 per month",
+  upgradeSignInFirst: "Sign in to Gemfolders first: open Gemini, click the Gemfolders button and use the Account tab. Then come back here.",
+  upgradeLink: "Upgrade to Pro",
   sentencePeriod: "."
 } as const
 
@@ -294,6 +303,15 @@ const es: Dictionary = {
   whatsNewSeeChangelog: "Ver novedades",
   createFirstFolder: "Crea tu primera carpeta",
   createFirstFolderHelp: "Las carpetas mantienen ordenados tus chats de Gemini. Empieza con una para un proyecto o tema.",
+  googleWebAuthUnavailable: "El inicio de sesión con Google aún no está disponible en este navegador. Inicia sesión con un enlace por correo desde la pestaña Cuenta de la barra lateral de Gemfolders.",
+  magicRecommended: "Recomendado para este navegador",
+  orSignInWithGoogle: "O inicia sesión con Google",
+  upgradeTitle: "Mejora Gemfolders",
+  upgradeSubtitle: "Carpetas ilimitadas, marcadores y más. El pago se abre en una pestaña nueva.",
+  upgradeLifetime: "De por vida: 29,99 $ pago único",
+  upgradeMonthly: "Mensual: 3,99 $ al mes",
+  upgradeSignInFirst: "Primero inicia sesión en Gemfolders: abre Gemini, haz clic en el botón de Gemfolders y usa la pestaña Cuenta. Luego vuelve aquí.",
+  upgradeLink: "Mejorar a Pro",
   sentencePeriod: "."
 }
 
@@ -434,6 +452,15 @@ const de: Dictionary = {
   whatsNewSeeChangelog: "Neuerungen ansehen",
   createFirstFolder: "Erstelle deinen ersten Ordner",
   createFirstFolderHelp: "Ordner halten deine Gemini-Chats übersichtlich. Beginne mit einem für ein Projekt oder Thema.",
+  googleWebAuthUnavailable: "Die Google-Anmeldung ist in diesem Browser noch nicht verfügbar. Melde dich stattdessen per E-Mail-Link im Tab „Konto“ der Gemfolders-Seitenleiste an.",
+  magicRecommended: "Empfohlen für diesen Browser",
+  orSignInWithGoogle: "Oder mit Google anmelden",
+  upgradeTitle: "Gemfolders upgraden",
+  upgradeSubtitle: "Unbegrenzte Ordner, Lesezeichen und mehr. Die Zahlung öffnet sich in einem neuen Tab.",
+  upgradeLifetime: "Lifetime: 29,99 $ einmalig",
+  upgradeMonthly: "Monatlich: 3,99 $ pro Monat",
+  upgradeSignInFirst: "Melde dich zuerst bei Gemfolders an: Öffne Gemini, klicke auf den Gemfolders-Button und nutze den Tab „Konto“. Komm dann hierher zurück.",
+  upgradeLink: "Auf Pro upgraden",
   sentencePeriod: "."
 }
 
@@ -574,6 +601,15 @@ const tr: Dictionary = {
   whatsNewSeeChangelog: "Yenilikleri gör",
   createFirstFolder: "İlk klasörünüzü oluşturun",
   createFirstFolderHelp: "Klasörler Gemini sohbetlerinizi düzenli tutar. Bir proje veya konu için bir klasörle başlayın.",
+  googleWebAuthUnavailable: "Google ile oturum açma bu tarayıcıda henüz kullanılamıyor. Bunun yerine Gemfolders kenar çubuğundaki Hesap sekmesinden e-posta bağlantısıyla oturum açın.",
+  magicRecommended: "Bu tarayıcı için önerilir",
+  orSignInWithGoogle: "Veya Google ile oturum açın",
+  upgradeTitle: "Gemfolders'ı yükseltin",
+  upgradeSubtitle: "Sınırsız klasör, yer imi ve daha fazlası. Ödeme yeni bir sekmede açılır.",
+  upgradeLifetime: "Ömür boyu: 29,99 $ tek seferlik",
+  upgradeMonthly: "Aylık: ayda 3,99 $",
+  upgradeSignInFirst: "Önce Gemfolders'ta oturum açın: Gemini'yi açın, Gemfolders düğmesine tıklayın ve Hesap sekmesini kullanın. Sonra buraya geri dönün.",
+  upgradeLink: "Pro'ya yükselt",
   sentencePeriod: "."
 }
 

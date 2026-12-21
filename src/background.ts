@@ -3,8 +3,15 @@ import {
   initAnalyticsBackground,
   trackBackground
 } from "~lib/analyticsBackground"
+import { detectBrowser, supportsChromeAuthToken } from "~lib/browser"
 import { handleInstalled, refreshUninstallUrl } from "~lib/installFlow"
 import { supabase } from "~lib/supabase"
+import {
+  buildGoogleAuthUrl,
+  createState,
+  GOOGLE_WEB_AUTH_NOT_CONFIGURED,
+  parseAuthRedirect
+} from "~lib/webAuthFlow"
 import { buildCheckoutUrl, POLAR_CHECKOUT_LINKS } from "~types/subscription"
 
 export type GoogleAuthMessage = {
@@ -19,6 +26,9 @@ export type GoogleAuthResponse = {
 
 const SUPABASE_URL = process.env.PLASMO_PUBLIC_SUPABASE_URL
 const GOOGLE_AUTH_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/google-auth`
+// "Web application" OAuth client used by launchWebAuthFlow on Edge/Firefox.
+// The Chrome-type client in manifest.oauth2 only works with getAuthToken.
+const GOOGLE_WEB_CLIENT_ID = process.env.PLASMO_PUBLIC_GOOGLE_WEB_CLIENT_ID || ""
 
 initAnalyticsBackground()
 
@@ -49,7 +59,17 @@ chrome.runtime.onMessage.addListener(
 
 async function handleGoogleSignIn(): Promise<GoogleAuthResponse> {
   try {
-    const accessToken = await getAuthToken()
+    const useChromeToken =
+      supportsChromeAuthToken(detectBrowser()) &&
+      typeof chrome.identity?.getAuthToken === "function"
+
+    if (!useChromeToken && !GOOGLE_WEB_CLIENT_ID) {
+      return { success: false, error: GOOGLE_WEB_AUTH_NOT_CONFIGURED }
+    }
+
+    const accessToken = useChromeToken
+      ? await getAuthToken()
+      : await getWebAuthFlowToken()
 
     if (!accessToken) {
       return {
@@ -129,6 +149,49 @@ function getAuthToken(): Promise<string | null> {
       resolve(token || null)
     })
   })
+}
+
+type IdentityApi = Pick<
+  typeof chrome.identity,
+  "launchWebAuthFlow" | "getRedirectURL"
+>
+
+// Firefox exposes the promise-based API on `browser`; Chrome/Edge MV3 return
+// a promise from chrome.identity.launchWebAuthFlow when no callback is given.
+const identityApi = (): IdentityApi | undefined =>
+  (globalThis as { browser?: { identity?: IdentityApi } }).browser?.identity ??
+  chrome.identity
+
+async function getWebAuthFlowToken(): Promise<string | null> {
+  const identity = identityApi()
+  if (!identity?.launchWebAuthFlow || !identity.getRedirectURL) return null
+  const state = createState()
+  const url = buildGoogleAuthUrl({
+    clientId: GOOGLE_WEB_CLIENT_ID,
+    // Edge: https://<extension-id>.chromiumapp.org/
+    // Firefox: https://<hash>.extensions.allizom.org/
+    redirectUri: identity.getRedirectURL(),
+    state
+  })
+  try {
+    const redirectUrl = await identity.launchWebAuthFlow({
+      url,
+      interactive: true
+    })
+    const result = parseAuthRedirect(redirectUrl, state)
+    if (result.error) {
+      console.error("Web auth flow error:", result.error)
+      return null
+    }
+    return result.accessToken
+  } catch (error) {
+    // Includes the user closing the popup.
+    console.error(
+      "Web auth flow failed:",
+      error instanceof Error ? error.message : error
+    )
+    return null
+  }
 }
 
 // Gemfolders website payment redirection

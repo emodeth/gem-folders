@@ -128,6 +128,16 @@
   background: var(--text-secondary);
 }
 
+/* Firefox has no ::-webkit-scrollbar. Chrome ignores the ::-webkit-scrollbar
+   rules above once scrollbar-color is set, so only apply these where the
+   WebKit pseudo-element is unsupported. */
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-default) var(--bg-background);
+  }
+}
+
 /* Toast Animations */
 @keyframes toast-enter {
   0% {

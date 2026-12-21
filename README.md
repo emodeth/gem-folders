@@ -96,7 +96,20 @@ To set up a local development environment:
    - Click "Load unpacked" and select the `build/chrome-mv3-dev` directory
    - Changes will hot-reload automatically
 
-5. **Feature Flags**
+5. **Edge and Firefox builds**
+
+   ```bash
+   pnpm build:chrome    # build/chrome-mv3-prod (same as pnpm build)
+   pnpm build:edge      # build/edge-mv3-prod
+   pnpm build:firefox   # build/firefox-mv3-prod (drops oauth2 and externally_connectable)
+   pnpm package:all     # builds all three and writes build/<target>-mv3-prod.zip
+   ```
+
+   - Load the Edge build from `edge://extensions` ("Load unpacked").
+   - Load the Firefox build from `about:debugging#/runtime/this-firefox` ("Load Temporary Add-on", pick `manifest.json`).
+   - Google sign-in on Edge and Firefox uses `identity.launchWebAuthFlow` and needs `PLASMO_PUBLIC_GOOGLE_WEB_CLIENT_ID` (a Google "Web application" OAuth client whose authorized redirect URIs include the value of `chrome.identity.getRedirectURL()` for that browser). Without it, those builds hide the Google button and offer the email link only. Chrome keeps using `getAuthToken` and `manifest.oauth2`.
+
+6. **Feature Flags**
 
    `src/lib/featureFlags.ts` has two switches you can turn off if Supabase is unavailable:
    - `AUTH_ENABLED` — shows the Account tab (sign-in and sync)
