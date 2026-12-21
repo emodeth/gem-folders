@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "Dossiers, favoris et recherche Gemini - Gemfolders : organiseur de chats",
+    "description": "Extension name shown in the browser and the store. Max 75 characters."
+  },
+  "extensionDescription": {
+    "message": "Organisez vos chats Google Gemini avec dossiers, sous-dossiers, favoris et recherche. Glisser-déposer, synchro cloud facultative.",
+    "description": "Short extension description. Max 132 characters."
+  }
+}

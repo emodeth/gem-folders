@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "Gemini-Ordner, Lesezeichen & Suche - Gemfolders: Chat-Organizer",
+    "description": "Extension name shown in the browser and the store. Max 75 characters."
+  },
+  "extensionDescription": {
+    "message": "Ordne deine Google-Gemini-Chats mit Ordnern, Unterordnern, Lesezeichen und Suche. Drag & Drop und optionale Cloud-Synchronisierung.",
+    "description": "Short extension description. Max 132 characters."
+  }
+}

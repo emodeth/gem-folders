@@ -132,7 +132,7 @@ describe("resolvePageLanguage", () => {
   it("follows the browser language when no preference is stored", () => {
     expect(resolvePageLanguage(undefined, "de-DE")).toBe("de")
     expect(resolvePageLanguage({ language: "tr" }, "es-419")).toBe("es")
-    expect(resolvePageLanguage(undefined, "fr-FR")).toBe("en")
+    expect(resolvePageLanguage(undefined, "zh-CN")).toBe("en")
     expect(resolvePageLanguage(undefined, undefined)).toBe("en")
   })
 

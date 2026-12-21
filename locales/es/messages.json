@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "Carpetas, marcadores y búsqueda para Gemini - Gemfolders: Organizador",
+    "description": "Extension name shown in the browser and the store. Max 75 characters."
+  },
+  "extensionDescription": {
+    "message": "Organiza tus chats de Google Gemini con carpetas, subcarpetas, marcadores y búsqueda. Arrastrar y soltar y sincronización opcional.",
+    "description": "Short extension description. Max 132 characters."
+  }
+}
