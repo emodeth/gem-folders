@@ -651,7 +651,25 @@ export const isInsidePromptInput = (node: EventTarget | null): boolean => {
   return Boolean(element?.closest(PROMPT_INPUT_SELECTOR))
 }
 
+// --- Conversation (open chat) ---------------------------------------------
+//
+// Verified against the signed-in Gemini web app on 2026-12-22 (attribute-only
+// sample, no message text). The user turn is the query text block; the model
+// turn is the rendered markdown, which leaves out the thinking panel, the
+// action bar and the disclaimers.
+export const CONVERSATION_CONTAINER_SELECTOR: string | null =
+  '[data-test-id="chat-history-container"]'
+export const USER_TURN_SELECTOR: string | null = "user-query .query-text"
+export const MODEL_TURN_SELECTOR: string | null =
+  "model-response message-content .markdown"
+
+const configured = (selector: string | null): readonly string[] =>
+  selector ? [selector] : []
+
 export const GEMINI_SELECTORS = {
+  CONVERSATION_CONTAINER: configured(CONVERSATION_CONTAINER_SELECTOR),
+  USER_TURN: configured(USER_TURN_SELECTOR),
+  MODEL_TURN: configured(MODEL_TURN_SELECTOR),
   SIDE_NAV: SIDEBAR_ROOT_SELECTORS,
   CONVERSATIONS_LIST: RECENTS_SECTION_SELECTORS,
   CONVERSATION_ITEM: CONVERSATION_ROW_SELECTORS,

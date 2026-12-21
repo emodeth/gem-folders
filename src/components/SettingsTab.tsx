@@ -7,6 +7,8 @@ import { Switch } from "./ui/Switch";
 import SettingsSectionHeader from "./SettingsSectionHeader";
 import Tooltip from "./Tooltip";
 import ExportData from "./ExportData";
+import ExportChatButton from "./ExportChatButton";
+import { EXPORT_V2_ENABLED } from "~lib/featureFlags";
 import { useI18n } from "~lib/i18n";
 import LanguageSelect from "./ui/LanguageSelect";
 
@@ -158,6 +160,7 @@ const SettingsTab: React.FC = () => {
 
       <div className="organizer-flex organizer-flex-col organizer-gap-4">
         <ExportData />
+        {EXPORT_V2_ENABLED && <ExportChatButton />}
       </div>
     </div>
   );

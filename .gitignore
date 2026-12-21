@@ -44,7 +44,7 @@ backup-*.sql
 # Local ops report (contains customer data)
 OPS_REPORT.md
 
-# Store screenshot tooling (browser profile with a Google session, raw captures)
+# Local Chromium profile (DOM samples, store screenshots) and raw captures
 scripts/dev-profile/
 scripts/screenshots/.raw/
 scripts/screenshots/.self-test/

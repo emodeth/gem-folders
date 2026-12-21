@@ -3,6 +3,8 @@ import { Download, Loader2, Check } from "lucide-react";
 import { getCachedChats } from "~lib/geminiChats";
 import { getFolders, getBookmarks } from "~lib/storage";
 import { useI18n } from "~lib/i18n";
+import { downloadTextFile, todayStamp } from "~lib/download";
+import { EXPORT_V2_ENABLED } from "~lib/featureFlags";
 
 type ExportStatus = "idle" | "exporting" | "done";
 
@@ -27,19 +29,12 @@ const ExportData: React.FC = () => {
         bookmarks,
       };
 
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], {
-        type: "application/json",
-      });
-
-      const url = URL.createObjectURL(blob);
-      const date = new Date().toISOString().split("T")[0];
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `gemfolders-export-${date}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
+      // Full local backup (unchanged format).
+      downloadTextFile(
+        `gemfolders-export-${todayStamp()}.json`,
+        JSON.stringify(exportData, null, 2),
+        "application/json"
+      );
 
       setStatus("done");
       setTimeout(() => setStatus("idle"), 2000);
@@ -50,7 +45,8 @@ const ExportData: React.FC = () => {
   };
 
   const Icon = status === "idle" ? Download : status === "exporting" ? Loader2 : Check;
-  const label = status === "idle" ? t("exportChats") : status === "exporting" ? t("exporting") : t("exported");
+  const idleLabel = EXPORT_V2_ENABLED ? t("exportBackup") : t("exportChats");
+  const label = status === "idle" ? idleLabel : status === "exporting" ? t("exporting") : t("exported");
 
   return (
     <button
