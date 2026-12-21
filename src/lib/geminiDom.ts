@@ -689,14 +689,15 @@ export const isInsidePromptInput = (node: EventTarget | null): boolean => {
 
 // --- Conversation (open chat) ---------------------------------------------
 //
-// TODO(dom-samples): NOT VERIFIED. Reading the open chat needs a signed-in
-// session, which we could not inspect. These stay null until the owner
-// provides attribute-only DOM samples (see scripts/dom-discovery/README.md):
-// the conversation container, one user turn and one model turn. While null,
-// chat export reports "unsupported" and the breakage watcher stays inert.
-export const CONVERSATION_CONTAINER_SELECTOR: string | null = null
-export const USER_TURN_SELECTOR: string | null = null
-export const MODEL_TURN_SELECTOR: string | null = null
+// Verified against the signed-in Gemini web app on 2026-12-22 (attribute-only
+// sample, no message text). The user turn is the query text block; the model
+// turn is the rendered markdown, which leaves out the thinking panel, the
+// action bar and the disclaimers.
+export const CONVERSATION_CONTAINER_SELECTOR: string | null =
+  '[data-test-id="chat-history-container"]'
+export const USER_TURN_SELECTOR: string | null = "user-query .query-text"
+export const MODEL_TURN_SELECTOR: string | null =
+  "model-response message-content .markdown"
 
 const configured = (selector: string | null): readonly string[] =>
   selector ? [selector] : []
