@@ -16,6 +16,8 @@ import cssText from "data-text:~style.css";
 import { getSettings, type Settings } from "./settings";
 import {
   findFolderWidgetInjectionPoint,
+  probeFolderWidgetAnchor,
+  watchDomAnchor,
   type FolderWidgetInjectionPoint
 } from "./geminiDom";
 
@@ -307,28 +309,39 @@ export const setupFolderWidgetInjection = () => {
   if (isSetup) return;
   isSetup = true;
 
+  watchDomAnchor("folder_widget", probeFolderWidgetAnchor);
+
   getSettings().then((s) => {
     cachedSettings = s;
     applySettings(s);
   });
 
-  injectFolderWidget();
+  try {
+    injectFolderWidget();
+  } catch {
+    // Retried by the observer below.
+  }
 
   const syncWidget = () => {
     widgetSyncFrame = null;
 
-    const injectionPoint = findInjectionPoint();
-    if (!injectionPoint) return;
+    try {
+      const injectionPoint = findInjectionPoint();
+      if (!injectionPoint) return;
 
-    const existingWidget = document.getElementById(
-      WIDGET_CONTAINER_ID
-    ) as HTMLDivElement | null;
-    if (existingWidget) {
-      repositionWidget(existingWidget, injectionPoint);
-      return;
+      const existingWidget = document.getElementById(
+        WIDGET_CONTAINER_ID
+      ) as HTMLDivElement | null;
+      if (existingWidget) {
+        repositionWidget(existingWidget, injectionPoint);
+        return;
+      }
+
+      injectFolderWidget();
+    } catch {
+      // A missing or reshaped anchor must never break the page; the
+      // breakage alarm reports it instead.
     }
-
-    injectFolderWidget();
   };
 
   const scheduleWidgetSync = () => {
