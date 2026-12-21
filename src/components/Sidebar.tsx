@@ -8,6 +8,7 @@ import {
   Settings,
   Folders,
   MessageSquareText,
+  Gem,
 } from "lucide-react";
 
 import FoldersTab from "./FoldersTab";
@@ -15,6 +16,7 @@ import BookmarksTab from "./BookmarksTab";
 import AccountTab from "./AccountTab";
 import SettingsTab from "./SettingsTab";
 import PromptsTab from "./PromptsTab";
+import GemsTab from "./GemsTab";
 import { SELECT_SIDEBAR_TAB_EVENT } from "./PromptPicker";
 import TabBar from "./TabBar";
 import FolderContextMenu from "./FolderContextMenu";
@@ -23,9 +25,9 @@ import { TrialEndingBanner } from "./TrialReminders";
 import { useFolder } from "../context/FolderContext";
 import { useChat } from "../context/ChatContext";
 import { useI18n } from "../lib/i18n";
-import { AUTH_ENABLED, PROMPT_LIBRARY_ENABLED } from "../lib/featureFlags";
+import { AUTH_ENABLED, GEMS_FOLDERS_ENABLED, PROMPT_LIBRARY_ENABLED } from "../lib/featureFlags";
 
-type TabType = "folders" | "bookmarks" | "prompts" | "account" | "settings";
+type TabType = "folders" | "bookmarks" | "prompts" | "gems" | "account" | "settings";
 
 interface SidebarProps {
   isOpen: boolean;
@@ -38,13 +40,15 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     { id: "folders", icon: <Folders size={18} />, label: t("folders") },
     { id: "bookmarks", icon: <Bookmark size={18} />, label: t("bookmarks") },
     { id: "prompts", icon: <MessageSquareText size={18} />, label: t("prompts") },
+    { id: "gems", icon: <Gem size={18} />, label: t("gems") },
     { id: "account", icon: <User size={18} />, label: t("account") },
     { id: "settings", icon: <Settings size={18} />, label: t("settings") },
   ];
   const tabs = allTabs.filter(
     (tab) =>
       (AUTH_ENABLED || tab.id !== "account") &&
-      (PROMPT_LIBRARY_ENABLED || tab.id !== "prompts")
+      (PROMPT_LIBRARY_ENABLED || tab.id !== "prompts") &&
+      (GEMS_FOLDERS_ENABLED || tab.id !== "gems")
   );
   const disabledTabs: string[] = [];
 
@@ -74,6 +78,8 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         return <BookmarksTab />;
       case "prompts":
         return <PromptsTab />;
+      case "gems":
+        return <GemsTab />;
       case "account":
         return <AccountTab />;
       case "settings":

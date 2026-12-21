@@ -229,7 +229,22 @@ const en = {
   bulkMoveTo: "Move {{count}} items to",
   bulkRemoved: "Removed {{count}} chats from folders",
   bulkRemoveChatsOnly: "Only chats can be removed from folders",
-  paywallHeadlineProFeature: "Unlock this feature with Pro"
+  paywallHeadlineProFeature: "Unlock this feature with Pro",
+  gems: "Gems",
+  gemsUnsupported: "Gemfolders can't read Gemini's Gems list yet. Your saved Gem folders and pins are shown below.",
+  gemsNotFound: "Open Gemini's sidebar so your Gems list is visible, then refresh.",
+  gemsEmpty: "No Gems found.",
+  newGemFolder: "New Gems folder",
+  pinGem: "Pin",
+  unpinGem: "Unpin",
+  pinnedGems: "Pinned",
+  unfiledGems: "Other Gems",
+  moveGemTo: "Move to folder",
+  noGemFolder: "No folder",
+  deleteGemFolder: "Delete folder",
+  gemFolderDeleted: "Folder deleted. Its Gems are still in Gemini.",
+  forgetGem: "Forget this Gem",
+  refreshGems: "Refresh"
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -449,7 +464,22 @@ const es: Dictionary = {
   bulkMoveTo: "Mover {{count}} elementos a",
   bulkRemoved: "Se quitaron {{count}} chats de las carpetas",
   bulkRemoveChatsOnly: "Solo se pueden quitar chats de las carpetas",
-  paywallHeadlineProFeature: "Desbloquea esta función con Pro"
+  paywallHeadlineProFeature: "Desbloquea esta función con Pro",
+  gems: "Gems",
+  gemsUnsupported: "Gemfolders aún no puede leer la lista de Gems de Gemini. Abajo se muestran tus carpetas y Gems fijados.",
+  gemsNotFound: "Abre la barra lateral de Gemini para que se vea tu lista de Gems y actualiza.",
+  gemsEmpty: "No se encontraron Gems.",
+  newGemFolder: "Nueva carpeta de Gems",
+  pinGem: "Fijar",
+  unpinGem: "Dejar de fijar",
+  pinnedGems: "Fijados",
+  unfiledGems: "Otros Gems",
+  moveGemTo: "Mover a carpeta",
+  noGemFolder: "Sin carpeta",
+  deleteGemFolder: "Eliminar carpeta",
+  gemFolderDeleted: "Carpeta eliminada. Sus Gems siguen en Gemini.",
+  forgetGem: "Olvidar este Gem",
+  refreshGems: "Actualizar"
 }
 
 const de: Dictionary = {
@@ -667,7 +697,22 @@ const de: Dictionary = {
   bulkMoveTo: "{{count}} Elemente verschieben nach",
   bulkRemoved: "{{count}} Chats aus Ordnern entfernt",
   bulkRemoveChatsOnly: "Nur Chats können aus Ordnern entfernt werden",
-  paywallHeadlineProFeature: "Schalte diese Funktion mit Pro frei"
+  paywallHeadlineProFeature: "Schalte diese Funktion mit Pro frei",
+  gems: "Gems",
+  gemsUnsupported: "Gemfolders kann die Gems-Liste von Gemini noch nicht lesen. Deine gespeicherten Gem-Ordner und Pins siehst du unten.",
+  gemsNotFound: "Öffne die Seitenleiste von Gemini, damit deine Gems-Liste sichtbar ist, und aktualisiere dann.",
+  gemsEmpty: "Keine Gems gefunden.",
+  newGemFolder: "Neuer Gems-Ordner",
+  pinGem: "Anheften",
+  unpinGem: "Lösen",
+  pinnedGems: "Angeheftet",
+  unfiledGems: "Andere Gems",
+  moveGemTo: "In Ordner verschieben",
+  noGemFolder: "Kein Ordner",
+  deleteGemFolder: "Ordner löschen",
+  gemFolderDeleted: "Ordner gelöscht. Seine Gems sind weiterhin in Gemini.",
+  forgetGem: "Dieses Gem vergessen",
+  refreshGems: "Aktualisieren"
 }
 
 const tr: Dictionary = {
@@ -885,7 +930,22 @@ const tr: Dictionary = {
   bulkMoveTo: "{{count}} öğeyi şuraya taşı",
   bulkRemoved: "{{count}} sohbet klasörlerden çıkarıldı",
   bulkRemoveChatsOnly: "Klasörlerden yalnızca sohbetler çıkarılabilir",
-  paywallHeadlineProFeature: "Bu özelliğin kilidini Pro ile aç"
+  paywallHeadlineProFeature: "Bu özelliğin kilidini Pro ile aç",
+  gems: "Gem'ler",
+  gemsUnsupported: "Gemfolders henüz Gemini'nin Gem listesini okuyamıyor. Kaydettiğin Gem klasörleri ve sabitlemeler aşağıda.",
+  gemsNotFound: "Gem listenin görünmesi için Gemini'nin kenar çubuğunu aç, sonra yenile.",
+  gemsEmpty: "Gem bulunamadı.",
+  newGemFolder: "Yeni Gem klasörü",
+  pinGem: "Sabitle",
+  unpinGem: "Sabitlemeyi kaldır",
+  pinnedGems: "Sabitlenenler",
+  unfiledGems: "Diğer Gem'ler",
+  moveGemTo: "Klasöre taşı",
+  noGemFolder: "Klasör yok",
+  deleteGemFolder: "Klasörü sil",
+  gemFolderDeleted: "Klasör silindi. İçindeki Gem'ler hâlâ Gemini'de.",
+  forgetGem: "Bu Gem'i unut",
+  refreshGems: "Yenile"
 }
 
 const dictionaries: Record<Language, Dictionary> = { en, es, de, tr }

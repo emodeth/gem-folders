@@ -28,6 +28,11 @@ export const EXPORT_V2_ENABLED = false
 // move / remove-from-folder action bar. Extension-only UI, so it ships on.
 export const BULK_ACTIONS_ENABLED = true
 
+// Gems organization: folders and pins for Gemini Gems in a sidebar tab. Off by
+// default: the Gems list selectors are unverified stubs (see
+// docs/GEMS_ORGANIZATION.md) until real DOM samples are provided.
+export const GEMS_FOLDERS_ENABLED = false
+
 // Upcoming Pro features listed on the paywall. Flip status to "new" once a
 // feature ships so it shows a "New" badge instead of "Coming soon".
 export type ProFeatureStatus = "soon" | "new"
@@ -36,7 +41,7 @@ export const PRO_UPCOMING_FEATURES: { id: ProFeatureId; status: ProFeatureStatus
   { id: "prompt_library", status: PROMPT_LIBRARY_ENABLED ? "new" : "soon" },
   { id: "export", status: EXPORT_V2_ENABLED ? "new" : "soon" },
   { id: "bulk_actions", status: BULK_ACTIONS_ENABLED ? "new" : "soon" },
-  { id: "gems_organization", status: "soon" }
+  { id: "gems_organization", status: GEMS_FOLDERS_ENABLED ? "new" : "soon" }
 ]
 
 // Shows a calm, dismissible notice (at most once per day) when an expected

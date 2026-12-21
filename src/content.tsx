@@ -12,7 +12,8 @@ import { AuthProvider } from "~context/AuthContext"
 import { SubscriptionProvider } from "~context/SubscriptionContext"
 import { TierLimitsProvider } from "~context/TierLimitsContext"
 import { PromptProvider } from "~context/PromptContext"
-import { EXPORT_V2_ENABLED, PROMPT_LIBRARY_ENABLED } from "~lib/featureFlags"
+import { EXPORT_V2_ENABLED, GEMS_FOLDERS_ENABLED, PROMPT_LIBRARY_ENABLED } from "~lib/featureFlags"
+import { probeGemsListAnchor } from "~lib/geminiGems"
 import { watchDomAnchor } from "~lib/geminiDom"
 import { probeConversationAnchor } from "~lib/geminiConversation"
 import { ThemeWrapper } from "~components/ThemeWrapper"
@@ -97,6 +98,11 @@ const PlasmoOverlay = () => {
   useEffect(() => {
     // Inert until the conversation selectors are verified (see geminiDom.ts).
     if (EXPORT_V2_ENABLED) return watchDomAnchor("conversation_view", probeConversationAnchor)
+  }, [])
+
+  useEffect(() => {
+    // Inert until the Gems list selectors are verified (see geminiDom.ts).
+    if (GEMS_FOLDERS_ENABLED) return watchDomAnchor("gems_list", probeGemsListAnchor)
   }, [])
 
   useEffect(() => {
