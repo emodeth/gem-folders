@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "Gemini için Klasör, Yer İmi ve Arama - Gemfolders: Sohbet Düzenleyici",
+    "description": "Extension name shown in the browser and the store. Max 75 characters."
+  },
+  "extensionDescription": {
+    "message": "Gemini sohbetlerinizi klasör, alt klasör, yer imi ve aramayla düzenleyin. Sürükle-bırak ve isteğe bağlı bulut senkronizasyonu.",
+    "description": "Short extension description. Max 132 characters."
+  }
+}

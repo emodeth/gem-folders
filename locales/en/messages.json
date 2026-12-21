@@ -1,0 +1,10 @@
+{
+  "extensionName": {
+    "message": "Gemini Folders, Bookmarks & Search - Gemfolders: Chat Organizer",
+    "description": "Extension name shown in the browser and the store. Max 75 characters."
+  },
+  "extensionDescription": {
+    "message": "Organize Google Gemini chats with folders, subfolders, bookmarks and search. Drag & drop, native look, optional cloud sync.",
+    "description": "Short extension description. Max 132 characters."
+  }
+}

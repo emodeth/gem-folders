@@ -1,5 +1,8 @@
+export const SUPPORTED_LANGUAGES = ["en", "es", "de", "tr", "pt-BR", "fr", "ja"] as const
+export type SupportedLanguage = (typeof SUPPORTED_LANGUAGES)[number]
+
 export interface Settings {
-  language: "en" | "es" | "de" | "tr"
+  language: SupportedLanguage
   languagePreferenceSet: boolean
   openOnStartup: boolean
   hideBookmarksFromSidebar: boolean
@@ -32,33 +35,63 @@ export const getSettings = (): Promise<Settings> => {
         storedSettings.languagePreferenceSet ??
         (storedSettings.language && storedSettings.language !== "en") ??
         false
-      const detectedLanguage = languagePreferenceSet
-        ? undefined
-        : getLanguageFromUrl(globalThis.location?.href)
 
       resolve({
         ...DEFAULT_SETTINGS,
         ...storedSettings,
-        ...(detectedLanguage ? { language: detectedLanguage } : {}),
+        language: resolveSettingsLanguage(
+          { ...storedSettings, languagePreferenceSet },
+          globalThis.location?.href,
+          globalThis.navigator?.language
+        ),
         languagePreferenceSet
       })
     })
   })
 }
 
+/**
+ * Maps a BCP 47 locale or language code (e.g. "ja", "pt-PT", "fr_CA") to a
+ * supported UI language. Portuguese variants all map to pt-BR.
+ */
+export const normalizeLanguage = (
+  code: string | null | undefined
+): SupportedLanguage | undefined => {
+  const base = code?.trim().toLowerCase().split(/[-_]/)[0]
+  if (!base) return undefined
+  if (base === "pt") return "pt-BR"
+  return (SUPPORTED_LANGUAGES as readonly string[]).includes(base)
+    ? (base as SupportedLanguage)
+    : undefined
+}
+
+/** Gemini's own UI language from the `?hl=` query parameter. */
 export const getLanguageFromUrl = (
   url: string | undefined
-): Settings["language"] | undefined => {
+): SupportedLanguage | undefined => {
   if (!url) return undefined
 
   try {
-    const language = new URL(url).searchParams.get("hl")?.toLowerCase().split("-")[0]
-    return language === "en" || language === "es" || language === "de" || language === "tr"
-      ? language
-      : undefined
+    return normalizeLanguage(new URL(url).searchParams.get("hl"))
   } catch {
     return undefined
   }
+}
+
+/**
+ * Language for the Gemini sidebar: the user's explicit choice if they made
+ * one, otherwise Gemini's `?hl=` URL language, then the browser language,
+ * then English.
+ */
+export const resolveSettingsLanguage = (
+  stored: Partial<Settings> | undefined,
+  url: string | undefined,
+  browserLocale: string | undefined
+): SupportedLanguage => {
+  if (stored?.languagePreferenceSet && stored.language) {
+    return normalizeLanguage(stored.language) ?? "en"
+  }
+  return getLanguageFromUrl(url) ?? getLanguageFromLocale(browserLocale) ?? "en"
 }
 
 export const saveSettings = (settings: Settings): Promise<void> => {
@@ -71,12 +104,7 @@ export const saveSettings = (settings: Settings): Promise<void> => {
 
 export const getLanguageFromLocale = (
   locale: string | undefined
-): Settings["language"] | undefined => {
-  const language = locale?.toLowerCase().split(/[-_]/)[0]
-  return language === "en" || language === "es" || language === "de" || language === "tr"
-    ? language
-    : undefined
-}
+): SupportedLanguage | undefined => normalizeLanguage(locale)
 
 /**
  * Language for extension pages outside Gemini (welcome, what's new): the
@@ -85,15 +113,10 @@ export const getLanguageFromLocale = (
 export const resolvePageLanguage = (
   stored: Partial<Settings> | undefined,
   browserLocale: string | undefined
-): Settings["language"] => {
-  if (stored?.languagePreferenceSet && stored.language) {
-    return getLanguageFromLocale(stored.language) ?? "en"
-  }
-  return getLanguageFromLocale(browserLocale) ?? "en"
-}
+): SupportedLanguage => resolveSettingsLanguage(stored, undefined, browserLocale)
 
 /** Reads stored settings and resolves the page language. */
-export const getPageLanguage = (): Promise<Settings["language"]> =>
+export const getPageLanguage = (): Promise<SupportedLanguage> =>
   new Promise((resolve) => {
     const browserLocale = globalThis.navigator?.language
     try {

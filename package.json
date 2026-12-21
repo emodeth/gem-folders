@@ -1,8 +1,8 @@
 {
   "name": "gemfolders",
-  "displayName": "Gemini Folders, Bookmarks & Search - Gemfolders: Chat Organizer",
+  "displayName": "__MSG_extensionName__",
   "version": "2.0.5",
-  "description": "A chrome extension to organize your Gemini chats",
+  "description": "__MSG_extensionDescription__",
   "author": "Emirhan Keskin",
   "scripts": {
     "dev": "plasmo dev",
@@ -55,6 +55,7 @@
     "typescript": "5.3.3"
   },
   "manifest": {
+    "default_locale": "en",
     "host_permissions": [
       "https://gemini.google.com/*",
       "https://jqiqlsdtubcacdfyxbqz.supabase.co/*",
