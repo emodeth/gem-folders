@@ -13,7 +13,7 @@ import { useI18n } from "../../lib/i18n"
 import { TRIAL_DAYS } from "../../lib/paywall"
 import { usePaywallTracking } from "../../lib/usePaywallTracking"
 import GoogleIcon from "../ui/GoogleIcon"
-import { CheckDot } from "./paywallUi"
+import { CheckDot, highlightPro } from "./paywallUi"
 
 const SignInPaywallModal: React.FC = () => {
   const { onClose, onOpen, data } = useModal()
@@ -92,7 +92,7 @@ const SignInPaywallModal: React.FC = () => {
         </div>
         {isTrialFlow ? (
           <h1 className="organizer-text-balance organizer-text-xl organizer-font-bold">
-            {t("trialSignInHeadline", { days: TRIAL_DAYS })}
+            {highlightPro(t("trialSignInHeadline", { days: TRIAL_DAYS }))}
           </h1>
         ) : (
           <h1 className="organizer-text-balance organizer-text-xl organizer-font-bold">
@@ -131,14 +131,6 @@ const SignInPaywallModal: React.FC = () => {
       </div>
 
       <div className="organizer-px-6 organizer-pb-5">
-        {isTrialFlow && (
-          <div className="organizer-mb-4 organizer-flex organizer-items-center organizer-gap-2">
-            <CheckDot />
-            <span className="organizer-text-pretty organizer-text-xs organizer-text-text-secondary">
-              {t("signInTrialHint", { days: TRIAL_DAYS })}
-            </span>
-          </div>
-        )}
         <div className="organizer-mb-4 organizer-flex organizer-items-center organizer-gap-2">
           <CheckDot />
           <span className="organizer-text-pretty organizer-text-xs organizer-text-text-secondary">

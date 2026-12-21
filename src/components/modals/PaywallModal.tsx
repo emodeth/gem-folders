@@ -19,7 +19,7 @@ import {
 import { useI18n, type TranslationKey } from "../../lib/i18n"
 import { selectPaywallHeadline, TRIAL_DAYS } from "../../lib/paywall"
 import { usePaywallTracking } from "../../lib/usePaywallTracking"
-import { CheckDot, primaryTint } from "./paywallUi"
+import { CheckDot, highlightPro, primaryTint } from "./paywallUi"
 import {
   buildCheckoutUrl,
   SUBSCRIPTION_PLANS,
@@ -47,18 +47,6 @@ const formatPrice = (plan: SubscriptionPlan) => `$${plan.price.toFixed(2)}`
 
 const findPlan = (id: PlanId) =>
   SUBSCRIPTION_PLANS.find((plan) => plan.id === id) as SubscriptionPlan
-
-/** Renders the brand word "Pro" in the headline in the primary colour. */
-const highlightPro = (text: string) =>
-  text.split(/(\bPro\b)/).map((part, index) =>
-    part === "Pro" ? (
-      <span key={index} className="organizer-text-[var(--color-primary)]">
-        {part}
-      </span>
-    ) : (
-      <React.Fragment key={index}>{part}</React.Fragment>
-    )
-  )
 
 const PaywallModal: React.FC = () => {
   const { onClose, onOpen, data } = useModal()

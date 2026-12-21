@@ -14,3 +14,15 @@ export const CheckDot: React.FC = () => (
     <Check size={12} strokeWidth={3} />
   </span>
 )
+
+/** Renders the brand word "Pro" in the headline in the primary colour. */
+export const highlightPro = (text: string) =>
+  text.split(/(\bPro\b)/).map((part, index) =>
+    part === "Pro" ? (
+      <span key={index} className="organizer-text-[var(--color-primary)]">
+        {part}
+      </span>
+    ) : (
+      <React.Fragment key={index}>{part}</React.Fragment>
+    )
+  )
