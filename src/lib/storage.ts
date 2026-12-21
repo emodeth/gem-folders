@@ -3,6 +3,7 @@ import { v4 as uuidv4 } from "uuid"
 import { getRandomColor } from "../constants/colors"
 import { track } from "./analytics"
 import { trackChatsAdded, trackFolderCreated } from "./analyticsUsage"
+import { removeChatNodes } from "./bulkActions"
 import {
   getCurrentUserId,
   markLocalUnowned,
@@ -285,6 +286,16 @@ export const deleteChatFromFolder = async (
 
   await saveFolders(folders)
   return folders
+}
+
+/** Bulk "remove from folder": drops the chat nodes, never the Gemini chats. */
+export const removeChatsFromFolders = async (
+  chatIds: string[]
+): Promise<Folder[]> => {
+  const folders = await getFolders()
+  const updatedFolders = removeChatNodes(folders, chatIds)
+  await saveFolders(updatedFolders)
+  return updatedFolders
 }
 
 export const moveChat = async (

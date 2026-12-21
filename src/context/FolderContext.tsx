@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect, useRef, type ReactNode } from "react"
-import { createFolder, deleteFolder, getFolders, renameFolder, updateFolderColor, addChatsToFolder, moveNodes, saveFoldersLocal, type Folder, type ChatToAdd } from "../lib/storage"
+import { createFolder, deleteFolder, getFolders, renameFolder, updateFolderColor, addChatsToFolder, moveNodes, removeChatsFromFolders, saveFoldersLocal, type Folder, type ChatToAdd } from "../lib/storage"
+import { planBulkMove } from "../lib/bulkActions"
 import { pullFolders, pushFolders, shouldPullFromCloud } from "../lib/cloudStorage"
 import { useModal } from "./ModalContext"
 import { useAuth } from "./AuthContext"
@@ -22,6 +23,10 @@ interface FolderContextType {
   onCreate: (props: { parentId: string | null; index: number; type: "folder" | "chat"; name?: string }) => Promise<{ id: string } | null>
   onMove: (props: { dragIds: string[]; parentId: string | null; index: number }) => Promise<void>
   onAddChatsToFolder: (folderId: string, chats: ChatToAdd[]) => Promise<void>
+  /** Moves a multi-selection into a folder. Resolves false when nothing could move. */
+  onBulkMove: (ids: string[], targetFolderId: string) => Promise<boolean>
+  /** Removes the given chats from their folders. */
+  onRemoveChats: (chatIds: string[]) => Promise<void>
   loading: boolean
   refreshFolders: () => Promise<void>
   // Folder context menu state and handlers
@@ -179,6 +184,28 @@ export const FolderProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     }
   }
 
+  const onBulkMove = async (ids: string[], targetFolderId: string) => {
+    const plan = planBulkMove(await getFolders(), ids, targetFolderId)
+    if (plan.ok === false) return false
+    try {
+      const updatedFolders = await moveNodes(plan.moveIds, targetFolderId, plan.index)
+      updateFoldersAndSync(updatedFolders)
+      return true
+    } catch (error) {
+      console.error("Failed to move selection:", error)
+      return false
+    }
+  }
+
+  const onRemoveChats = async (chatIds: string[]) => {
+    try {
+      const updatedFolders = await removeChatsFromFolders(chatIds)
+      updateFoldersAndSync(updatedFolders)
+    } catch (error) {
+      console.error("Failed to remove chats from folders:", error)
+    }
+  }
+
   // Context menu handlers
 
   const openContextMenu = (
@@ -310,6 +337,8 @@ export const FolderProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         onCreate,
         onMove,
         onAddChatsToFolder,
+        onBulkMove,
+        onRemoveChats,
         loading,
         refreshFolders,
         contextMenu,
