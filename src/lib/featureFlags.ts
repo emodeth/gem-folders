@@ -17,10 +17,9 @@ export const ACTIVE_DISCOUNT_CODE: string | null = null
 // Upcoming Pro features listed on the paywall. Flip status to "new" once a
 // feature ships so it shows a "New" badge instead of "Coming soon".
 export type ProFeatureStatus = "soon" | "new"
-export type ProFeatureId = "prompt_library" | "export" | "bulk_actions" | "gems_organization"
+export type ProFeatureId = "prompt_library" | "export" | "bulk_actions"
 export const PRO_UPCOMING_FEATURES: { id: ProFeatureId; status: ProFeatureStatus }[] = [
   { id: "prompt_library", status: "soon" },
   { id: "export", status: "soon" },
-  { id: "bulk_actions", status: "soon" },
-  { id: "gems_organization", status: "soon" }
+  { id: "bulk_actions", status: "soon" }
 ]

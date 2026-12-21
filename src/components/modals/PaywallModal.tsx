@@ -31,8 +31,7 @@ type PlanId = "lifetime" | "monthly"
 const FEATURE_LABELS: Record<ProFeatureId, TranslationKey> = {
   prompt_library: "featurePromptLibrary",
   export: "featureExport",
-  bulk_actions: "featureBulkActions",
-  gems_organization: "featureGemsOrganization"
+  bulk_actions: "featureBulkActions"
 }
 
 const CORE_BENEFITS: TranslationKey[] = [
