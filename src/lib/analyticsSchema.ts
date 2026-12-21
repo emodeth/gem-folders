@@ -41,7 +41,6 @@ export const DOM_SELECTOR_KEYS = [
   "USER_TURN",
   "MODEL_TURN",
   "GEMS_LIST",
-  "GEM_ITEM",
   "CONVERSATION_MENU_PANEL"
 ] as const
 export type DomSelectorKey = (typeof DOM_SELECTOR_KEYS)[number]

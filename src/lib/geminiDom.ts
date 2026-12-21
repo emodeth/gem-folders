@@ -699,21 +699,10 @@ export const USER_TURN_SELECTOR: string | null = "user-query .query-text"
 export const MODEL_TURN_SELECTOR: string | null =
   "model-response message-content .markdown"
 
-// --- Gems list (sidebar) ---------------------------------------------------
-//
-// TODO(dom-samples): NOT VERIFIED (needs a signed-in session). The Gems list
-// container in the left sidebar and one Gem row (ideally its <a href="/gem/…">).
-// While null, Gems organization reads nothing and its watcher stays inert.
-// See docs/GEMS_ORGANIZATION.md.
-export const GEMS_LIST_SELECTOR: string | null = null
-export const GEM_ITEM_SELECTOR: string | null = null
-
 const configured = (selector: string | null): readonly string[] =>
   selector ? [selector] : []
 
 export const GEMINI_SELECTORS = {
-  GEMS_LIST: configured(GEMS_LIST_SELECTOR),
-  GEM_ITEM: configured(GEM_ITEM_SELECTOR),
   CONVERSATION_CONTAINER: configured(CONVERSATION_CONTAINER_SELECTOR),
   USER_TURN: configured(USER_TURN_SELECTOR),
   MODEL_TURN: configured(MODEL_TURN_SELECTOR),
