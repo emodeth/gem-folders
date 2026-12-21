@@ -1,0 +1,7 @@
+# Edge function settings applied on `supabase functions deploy`.
+
+# The extension calls google-auth before the user has a session, so the
+# request carries no Supabase JWT. The function checks the Google access
+# token itself.
+[functions.google-auth]
+verify_jwt = false

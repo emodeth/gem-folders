@@ -44,5 +44,7 @@ backup-*.sql
 # Local ops report (contains customer data)
 OPS_REPORT.md
 
-# local Chromium profile + DOM samples for scripts/dom-discovery (never commit)
+# Local Chromium profile (DOM samples, store screenshots) and raw captures
 scripts/dev-profile/
+scripts/screenshots/.raw/
+scripts/screenshots/.self-test/

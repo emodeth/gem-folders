@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { X, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useModal } from "~context/ModalContext";
 import ChatItem from "../ChatItem";
 import { fetchGeminiChats, loadMoreGeminiChats, type GeminiChat } from "~lib/geminiChats";
@@ -8,6 +8,7 @@ import type { ChatToAdd } from "~lib/storage";
 import { Button } from "~components/ui/Button";
 import { Input } from "~components/ui/Input";
 import { useI18n } from "~lib/i18n";
+import { ModalCard, ModalFooter, ModalHeader } from "./ModalShell";
 
 interface LoadState {
   isLoadingMore: boolean;
@@ -165,7 +166,7 @@ const AddChatModal: React.FC = () => {
     }
 
     return (
-      <div className="organizer-flex organizer-flex-col organizer-gap-1">
+      <div className="organizer-flex organizer-flex-col organizer-gap-0.5">
         {visibleChats.map((chat) => (
           <ChatItem
             key={chat.id}
@@ -184,39 +185,35 @@ const AddChatModal: React.FC = () => {
   };
 
   return (
-    <div
-      className="organizer-w-[520px] organizer-max-w-[calc(100vw-32px)] organizer-bg-bg-background organizer-rounded-md organizer-shadow-md organizer-overflow-hidden organizer-flex organizer-flex-col"
+    <ModalCard
+      className="organizer-w-[480px] organizer-flex organizer-flex-col"
       style={{ maxHeight: "80vh" }}
-      onClick={(e) => e.stopPropagation()}
     >
-      <div className="organizer-flex organizer-items-center organizer-justify-between organizer-p-5 organizer-pb-2">
-        <div className="organizer-text-lg organizer-font-medium organizer-text-text-primary">
-          Add chats to{" "}
-          <span className="organizer-text-primary">{folderName}</span>
-          {" "}folder
-        </div>
-        <button
-          className="organizer-text-text-primary  organizer-transition-colors"
-          onClick={onClose}
-        >
-          <X size={20} />
-        </button>
-      </div>
+      <ModalHeader
+        title={
+          <>
+            Add chats to{" "}
+            <span className="organizer-text-primary">{folderName}</span>
+            {" "}folder
+          </>
+        }
+        onClose={onClose}
+      />
 
-      <div className="organizer-pb-5 organizer-px-3 organizer-pt-4 organizer-flex-1 organizer-overflow-hidden organizer-flex organizer-flex-col">
-        <div className="organizer-relative organizer-mb-4 organizer-px-2">
+      <div className="organizer-pb-2 organizer-px-2 organizer-flex-1 organizer-overflow-hidden organizer-flex organizer-flex-col">
+        <div className="organizer-relative organizer-mb-2 organizer-px-2">
           <Input
             type="text"
             placeholder={t("filterChats")}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             variant="ghost"
-            className="organizer-rounded-lg organizer-px-4 organizer-py-2.5"
+            size="sm"
           />
         </div>
 
-        <div className="organizer-text-center organizer-mb-4">
-          <p className="organizer-text-text-primary organizer-text-xs organizer-mb-1">
+        <div className="organizer-text-center organizer-mb-2">
+          <p className="organizer-text-text-secondary organizer-text-xs">
             {loadState.isLoadingMore
               ? `Loading chats... (${loadState.progress} found)`
               : isInitialLoading
@@ -224,7 +221,7 @@ const AddChatModal: React.FC = () => {
                 : "Chat history is scraped from the sidebar. Some chats may not be shown."}
           </p>
           <button
-            className="organizer-text-primary organizer-text-xs organizer-p-2 hover:organizer-bg-bg-surface-hover organizer-rounded-lg organizer-text-decoration-none organizer-mt-1 organizer-inline-flex organizer-items-center organizer-gap-1.5 disabled:organizer-opacity-50 disabled:organizer-cursor-not-allowed"
+            className="organizer-text-primary organizer-text-xs organizer-h-7 organizer-px-2 hover:organizer-bg-bg-hover organizer-rounded-lg organizer-text-decoration-none organizer-mt-1 organizer-inline-flex organizer-items-center organizer-gap-1.5 disabled:organizer-opacity-50 disabled:organizer-cursor-not-allowed"
             onClick={handleLoadMore}
             disabled={loadState.isLoadingMore || isInitialLoading}
           >
@@ -238,7 +235,7 @@ const AddChatModal: React.FC = () => {
           {hasMoreChats && (
             <div className="organizer-flex organizer-justify-center organizer-py-2">
               <button
-                className="organizer-min-h-10 organizer-rounded-lg organizer-px-4 organizer-text-xs organizer-font-medium organizer-text-primary hover:organizer-bg-bg-surface-hover organizer-transition-[background-color,transform] active:organizer-scale-[0.96]"
+                className="organizer-h-7 organizer-rounded-lg organizer-px-3 organizer-text-xs organizer-font-medium organizer-text-primary hover:organizer-bg-bg-hover organizer-transition-[background-color,transform] active:organizer-scale-[0.96]"
                 onClick={() => setVisibleChatCount((count) => count + CHATS_PER_PAGE)}
               >
                 {t("showMore", { count: Math.min(CHATS_PER_PAGE, filteredChats.length - visibleChatCount) })}
@@ -248,13 +245,13 @@ const AddChatModal: React.FC = () => {
         </div>
       </div>
 
-      <div className="organizer-p-5 organizer-pt-2 organizer-flex organizer-justify-between organizer-items-center">
-        <div className="organizer-text-sm organizer-text-text-muted">
+      <ModalFooter className="organizer-justify-between organizer-border-t organizer-border-border-subtle organizer-pt-3">
+        <div className="organizer-text-xs organizer-text-text-muted">
           {selectedChats.length > 0 && (
             <span>{selectedChats.length} chat{selectedChats.length === 1 ? '' : 's'} selected</span>
           )}
         </div>
-        <div className="organizer-flex organizer-gap-4">
+        <div className="organizer-flex organizer-gap-2">
           <Button
             variant="cancel"
             onClick={() => setSelectedChats([])}
@@ -270,8 +267,8 @@ const AddChatModal: React.FC = () => {
             {t("save")}
           </Button>
         </div>
-      </div>
-    </div>
+      </ModalFooter>
+    </ModalCard>
   );
 };
 
