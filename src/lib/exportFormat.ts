@@ -145,11 +145,18 @@ const BLOCK_TAGS = new Set([
 
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE", "BUTTON", "SVG", "TEMPLATE", "NOSCRIPT"])
 
+// Gemini UI chrome inside a turn: screen-reader-only labels ("You said") and
+// the code block header that repeats the language name.
+const SKIP_SELECTOR = ".cdk-visually-hidden, .code-block-decoration"
+
+const isSkipped = (el: Element) =>
+  SKIP_TAGS.has(el.tagName.toUpperCase()) || el.matches(SKIP_SELECTOR)
+
 const inline = (node: Node): string => {
   if (node.nodeType === Node.TEXT_NODE) {
     return (node.textContent || "").replace(/\s+/g, " ")
   }
-  if (!(node instanceof Element) || SKIP_TAGS.has(node.tagName.toUpperCase())) return ""
+  if (!(node instanceof Element) || isSkipped(node)) return ""
   const tag = node.tagName.toUpperCase()
   const children = () => Array.from(node.childNodes).map(inline).join("")
   switch (tag) {
@@ -257,7 +264,7 @@ function childrenToMarkdown(el: Element): string {
   for (const child of Array.from(el.childNodes)) {
     if (child instanceof Element) {
       const tag = child.tagName.toUpperCase()
-      if (SKIP_TAGS.has(tag)) continue
+      if (isSkipped(child)) continue
       if (BLOCK_TAGS.has(tag)) {
         flush()
         out += block(child)

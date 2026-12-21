@@ -23,11 +23,22 @@ describe("conversation adapter", () => {
     document.title = ""
   })
 
-  it("is a stub until the real selectors are verified", () => {
-    expect(geminiConversationAdapter.isConfigured()).toBe(false)
-    expect(GEMINI_SELECTORS.USER_TURN).toEqual([])
-    expect(readOpenConversation()).toEqual({ status: "unsupported" })
+  it("uses the verified Gemini selectors", () => {
+    expect(geminiConversationAdapter.isConfigured()).toBe(true)
+    expect(GEMINI_SELECTORS.USER_TURN).toEqual(["user-query .query-text"])
+    // No chat open: nothing to read, and the probe stays quiet off chat pages.
+    expect(readOpenConversation()).toEqual({ status: "empty" })
     expect(probeConversationAnchor()).toBeNull()
+  })
+
+  it("an unconfigured adapter reports unsupported", () => {
+    const stub = createSelectorConversationAdapter({
+      container: null,
+      userTurn: null,
+      modelTurn: null
+    })
+    expect(stub.isConfigured()).toBe(false)
+    expect(readOpenConversation(stub)).toEqual({ status: "unsupported" })
   })
 
   it("reads turns in document order through a configured adapter", () => {
@@ -64,3 +75,51 @@ describe("conversation adapter", () => {
     expect(titleFromDocument("Gemini")).toBe("")
   })
 })
+
+// Built from an attribute-only sample of the real Gemini page (2026-12-22);
+// the text is made up.
+describe("Gemini selectors", () => {
+  afterEach(() => {
+    document.body.innerHTML = ""
+  })
+
+  it("reads the real Gemini structure without UI chrome", () => {
+    document.body.innerHTML = `
+      <infinite-scroller data-test-id="chat-history-container" class="chat-history">
+        <div class="conversation-container">
+          <user-query><span class="user-query-container"><user-query-content>
+            <div class="query-content"><div class="query-text">
+              <h5 class="cdk-visually-hidden screen-reader-user-query-label">You said</h5>
+              <p class="query-text-line" aria-hidden="true">Give me a list</p>
+            </div></div>
+            <div class="luminous-actions-container"><button>Copy</button></div>
+          </user-query-content></span></user-query>
+          <model-response><response-container><div class="response-content">
+            <thinking-overlay>Thinking about it</thinking-overlay>
+            <h6 class="cdk-visually-hidden">Gemini said</h6>
+            <model-response-content><message-content>
+              <div class="markdown markdown-main-panel">
+                <ul><li><p>One</p></li><li><p>Two</p></li></ul>
+                <response-element><code-block><div class="code-block">
+                  <div class="code-block-decoration"><span>Python</span><div class="buttons"><button>Copy code</button></div></div>
+                  <pre><code class="code-container language-python">print("hi")</code></pre>
+                </div></code-block></response-element>
+              </div>
+            </message-content></model-response-content>
+            <message-actions><button>Good response</button></message-actions>
+          </div></response-container></model-response>
+        </div>
+      </infinite-scroller>`
+    const result = readOpenConversation()
+    expect(result.status).toBe("ok")
+    if (result.status !== "ok") return
+    expect(result.conversation.turns).toEqual([
+      { role: "user", markdown: "Give me a list" },
+      {
+        role: "model",
+        markdown: ["- One", "- Two", "", "```python", 'print("hi")', "```"].join("\n")
+      }
+    ])
+  })
+})
+
