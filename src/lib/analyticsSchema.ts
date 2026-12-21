@@ -24,6 +24,7 @@ export const DOM_COMPONENTS = [
   "native_menu",
   "conversation_list",
   "prompt_box",
+  "conversation_view",
   "gems_list"
 ] as const
 export type DomComponent = (typeof DOM_COMPONENTS)[number]
@@ -36,6 +37,9 @@ export const DOM_SELECTOR_KEYS = [
   "CHAT_ACTIONS_MENU",
   "SIDEBAR_HEADER",
   "PROMPT_INPUT",
+  "CONVERSATION_CONTAINER",
+  "USER_TURN",
+  "MODEL_TURN",
   "GEMS_LIST",
   "CONVERSATION_MENU_PANEL"
 ] as const

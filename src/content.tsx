@@ -12,7 +12,9 @@ import { AuthProvider } from "~context/AuthContext"
 import { SubscriptionProvider } from "~context/SubscriptionContext"
 import { TierLimitsProvider } from "~context/TierLimitsContext"
 import { PromptProvider } from "~context/PromptContext"
-import { PROMPT_LIBRARY_ENABLED } from "~lib/featureFlags"
+import { EXPORT_V2_ENABLED, PROMPT_LIBRARY_ENABLED } from "~lib/featureFlags"
+import { watchDomAnchor } from "~lib/geminiDom"
+import { probeConversationAnchor } from "~lib/geminiConversation"
 import { ThemeWrapper } from "~components/ThemeWrapper"
 import ToastProvider from "~components/ToastProvider"
 import DomBreakageNotice from "~components/DomBreakageNotice"
@@ -90,6 +92,11 @@ const PlasmoOverlay = () => {
     requestAnimationFrame(() => {
       setupFolderWidgetInjection()
     })
+  }, [])
+
+  useEffect(() => {
+    // Inert until the conversation selectors are verified (see geminiDom.ts).
+    if (EXPORT_V2_ENABLED) return watchDomAnchor("conversation_view", probeConversationAnchor)
   }, [])
 
   useEffect(() => {

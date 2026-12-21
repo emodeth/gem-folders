@@ -38,6 +38,7 @@ describe("selectPaywallHeadline", () => {
 
   it("handles the prompt limit", () => {
     expect(selectPaywallHeadline("prompt limit", counts).key).toBe("paywallHeadlinePrompt")
+    expect(selectPaywallHeadline("export limit", counts).key).toBe("paywallHeadlineExport")
   })
 
   it("falls back to a generic headline", () => {

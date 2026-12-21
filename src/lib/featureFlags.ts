@@ -19,13 +19,18 @@ export const ACTIVE_DISCOUNT_CODE: string | null = null
 // verified, so this ships on.
 export const PROMPT_LIBRARY_ENABLED = true
 
+// Export v2: folder chat lists as Markdown/CSV (free) and the open chat as
+// Markdown (Pro). Off by default: the conversation DOM selectors are
+// unverified stubs (see geminiDom.ts) until real DOM samples are provided.
+export const EXPORT_V2_ENABLED = false
+
 // Upcoming Pro features listed on the paywall. Flip status to "new" once a
 // feature ships so it shows a "New" badge instead of "Coming soon".
 export type ProFeatureStatus = "soon" | "new"
 export type ProFeatureId = "prompt_library" | "export" | "bulk_actions" | "gems_organization"
 export const PRO_UPCOMING_FEATURES: { id: ProFeatureId; status: ProFeatureStatus }[] = [
   { id: "prompt_library", status: PROMPT_LIBRARY_ENABLED ? "new" : "soon" },
-  { id: "export", status: "soon" },
+  { id: "export", status: EXPORT_V2_ENABLED ? "new" : "soon" },
   { id: "bulk_actions", status: "soon" },
   { id: "gems_organization", status: "soon" }
 ]

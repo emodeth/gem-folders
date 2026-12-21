@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState, useLayoutEffect } from "react";
 import {
+  FileDown,
+  FileSpreadsheet,
   FolderPlus,
   MessageSquarePlus,
   Pencil,
@@ -11,6 +13,10 @@ import { MENU_ICON_SIZE, MENU_ICON_STROKE } from "../lib/lucideMenuIcons";
 import { useFolder } from "../context/FolderContext";
 import { useModal } from "../context/ModalContext";
 import { useI18n } from "../lib/i18n";
+import toast from "react-hot-toast";
+import { EXPORT_V2_ENABLED } from "../lib/featureFlags";
+import { exportFolderChatList, type FolderExportFormat } from "../lib/exportActions";
+import { findFolderById } from "../lib/exportFormat";
 
 const menuIconProps = { size: MENU_ICON_SIZE, strokeWidth: MENU_ICON_STROKE };
 
@@ -53,6 +59,7 @@ const FolderContextMenu: React.FC = () => {
     handleRename,
     handleChangeColor,
     handleDelete,
+    folders,
   } = useFolder();
   const { type, onClose: closeModal } = useModal();
 
@@ -60,7 +67,19 @@ const FolderContextMenu: React.FC = () => {
   const [position, setPosition] = useState({ top: 0, left: 0 });
   const [isPositioned, setIsPositioned] = useState(false);
 
-  const { x, y, folderName } = contextMenu;
+  const { x, y, folderName, folderId } = contextMenu;
+
+  // Free for everyone: only titles and links the user already saved.
+  const handleExport = (format: FolderExportFormat) => {
+    const folder = findFolderById(folders, folderId);
+    closeContextMenu();
+    if (!folder) return;
+    if (exportFolderChatList(folder, format)) {
+      toast.success(t("exportDone"));
+    } else {
+      toast(t("exportEmptyFolder"));
+    }
+  };
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -195,6 +214,21 @@ const FolderContextMenu: React.FC = () => {
         label={t("rename")}
         onClick={handleRename}
       />
+
+      {EXPORT_V2_ENABLED && (
+        <>
+          <ContextMenuItem
+            icon={<FileDown {...menuIconProps} />}
+            label={t("exportFolderMarkdown")}
+            onClick={() => handleExport("markdown")}
+          />
+          <ContextMenuItem
+            icon={<FileSpreadsheet {...menuIconProps} />}
+            label={t("exportFolderCsv")}
+            onClick={() => handleExport("csv")}
+          />
+        </>
+      )}
 
       <ContextMenuItem
         icon={<Trash2 {...menuIconProps} />}

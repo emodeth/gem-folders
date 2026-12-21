@@ -687,7 +687,24 @@ export const isInsidePromptInput = (node: EventTarget | null): boolean => {
   return Boolean(element?.closest(PROMPT_INPUT_SELECTOR))
 }
 
+// --- Conversation (open chat) ---------------------------------------------
+//
+// TODO(dom-samples): NOT VERIFIED. Reading the open chat needs a signed-in
+// session, which we could not inspect. These stay null until the owner
+// provides attribute-only DOM samples (see scripts/dom-discovery/README.md):
+// the conversation container, one user turn and one model turn. While null,
+// chat export reports "unsupported" and the breakage watcher stays inert.
+export const CONVERSATION_CONTAINER_SELECTOR: string | null = null
+export const USER_TURN_SELECTOR: string | null = null
+export const MODEL_TURN_SELECTOR: string | null = null
+
+const configured = (selector: string | null): readonly string[] =>
+  selector ? [selector] : []
+
 export const GEMINI_SELECTORS = {
+  CONVERSATION_CONTAINER: configured(CONVERSATION_CONTAINER_SELECTOR),
+  USER_TURN: configured(USER_TURN_SELECTOR),
+  MODEL_TURN: configured(MODEL_TURN_SELECTOR),
   SIDE_NAV: SIDEBAR_ROOT_SELECTORS,
   CONVERSATIONS_LIST: RECENTS_SECTION_SELECTORS,
   CONVERSATION_ITEM: CONVERSATION_ROW_SELECTORS,

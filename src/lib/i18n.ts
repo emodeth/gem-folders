@@ -209,7 +209,19 @@ const en = {
   allPrompts: "All",
   promptPickerHint: "↑↓ navigate · Enter insert · Esc close",
   managePrompts: "Manage prompts",
-  paywallHeadlinePrompt: "Save unlimited prompts with Pro"
+  paywallHeadlinePrompt: "Save unlimited prompts with Pro",
+  exportFolderMarkdown: "Export as Markdown",
+  exportFolderCsv: "Export as CSV",
+  exportOpenChat: "Export open chat (Markdown)",
+  exportBackup: "Back up all data (JSON)",
+  exportDone: "Export downloaded",
+  exportEmptyFolder: "This folder has no chats to export",
+  exportChatUnsupported: "Chat export isn't available for Gemini's current layout yet",
+  exportNoOpenChat: "Open a chat to export it",
+  exportUserLabel: "You",
+  exportModelLabel: "Gemini",
+  paywallHeadlineExport: "Export full chats with Pro",
+  proBadge: "Pro"
 } as const
 
 export type TranslationKey = keyof typeof en
@@ -409,7 +421,19 @@ const es: Dictionary = {
   allPrompts: "Todos",
   promptPickerHint: "↑↓ navegar · Enter insertar · Esc cerrar",
   managePrompts: "Gestionar prompts",
-  paywallHeadlinePrompt: "Guarda prompts ilimitados con Pro"
+  paywallHeadlinePrompt: "Guarda prompts ilimitados con Pro",
+  exportFolderMarkdown: "Exportar como Markdown",
+  exportFolderCsv: "Exportar como CSV",
+  exportOpenChat: "Exportar el chat abierto (Markdown)",
+  exportBackup: "Copia de seguridad de todos los datos (JSON)",
+  exportDone: "Exportación descargada",
+  exportEmptyFolder: "Esta carpeta no tiene chats para exportar",
+  exportChatUnsupported: "La exportación de chats aún no está disponible para el diseño actual de Gemini",
+  exportNoOpenChat: "Abre un chat para exportarlo",
+  exportUserLabel: "Tú",
+  exportModelLabel: "Gemini",
+  paywallHeadlineExport: "Exporta chats completos con Pro",
+  proBadge: "Pro"
 }
 
 const de: Dictionary = {
@@ -607,7 +631,19 @@ const de: Dictionary = {
   allPrompts: "Alle",
   promptPickerHint: "↑↓ navigieren · Enter einfügen · Esc schließen",
   managePrompts: "Prompts verwalten",
-  paywallHeadlinePrompt: "Speichere unbegrenzt viele Prompts mit Pro"
+  paywallHeadlinePrompt: "Speichere unbegrenzt viele Prompts mit Pro",
+  exportFolderMarkdown: "Als Markdown exportieren",
+  exportFolderCsv: "Als CSV exportieren",
+  exportOpenChat: "Geöffneten Chat exportieren (Markdown)",
+  exportBackup: "Alle Daten sichern (JSON)",
+  exportDone: "Export heruntergeladen",
+  exportEmptyFolder: "Dieser Ordner enthält keine Chats zum Exportieren",
+  exportChatUnsupported: "Der Chat-Export ist für das aktuelle Gemini-Layout noch nicht verfügbar",
+  exportNoOpenChat: "Öffne einen Chat, um ihn zu exportieren",
+  exportUserLabel: "Du",
+  exportModelLabel: "Gemini",
+  paywallHeadlineExport: "Exportiere vollständige Chats mit Pro",
+  proBadge: "Pro"
 }
 
 const tr: Dictionary = {
@@ -805,7 +841,19 @@ const tr: Dictionary = {
   allPrompts: "Tümü",
   promptPickerHint: "↑↓ gezin · Enter ekle · Esc kapat",
   managePrompts: "Promptları yönet",
-  paywallHeadlinePrompt: "Pro ile sınırsız prompt kaydet"
+  paywallHeadlinePrompt: "Pro ile sınırsız prompt kaydet",
+  exportFolderMarkdown: "Markdown olarak dışa aktar",
+  exportFolderCsv: "CSV olarak dışa aktar",
+  exportOpenChat: "Açık sohbeti dışa aktar (Markdown)",
+  exportBackup: "Tüm verileri yedekle (JSON)",
+  exportDone: "Dışa aktarma indirildi",
+  exportEmptyFolder: "Bu klasörde dışa aktarılacak sohbet yok",
+  exportChatUnsupported: "Sohbet dışa aktarma, Gemini'nin mevcut düzeni için henüz kullanılamıyor",
+  exportNoOpenChat: "Dışa aktarmak için bir sohbet aç",
+  exportUserLabel: "Sen",
+  exportModelLabel: "Gemini",
+  paywallHeadlineExport: "Pro ile sohbetlerin tamamını dışa aktar",
+  proBadge: "Pro"
 }
 
 const dictionaries: Record<Language, Dictionary> = { en, es, de, tr }
