@@ -227,7 +227,7 @@ const PaywallModal: React.FC = () => {
           return (
             <label
               key={option.id}
-              style={selected ? { backgroundColor: primaryTint(6) } : undefined}
+              style={selected ? { backgroundColor: primaryTint(10) } : undefined}
               className={`organizer-flex organizer-cursor-pointer organizer-items-center organizer-gap-3 organizer-rounded-xl organizer-transition-colors ${
                 selected
                   ? "organizer-border-2 organizer-border-[var(--color-primary)] organizer-px-[15px] organizer-py-[13px]"
@@ -239,7 +239,16 @@ const PaywallModal: React.FC = () => {
                 value={option.id}
                 checked={selected}
                 onChange={() => setSelectedPlanId(option.id)}
-                className="organizer-m-0 organizer-h-[18px] organizer-w-[18px] organizer-shrink-0 organizer-accent-[var(--color-primary)]"
+                style={
+                  selected
+                    ? {
+                        borderColor: "var(--color-primary)",
+                        backgroundColor: "var(--color-primary)",
+                        boxShadow: "inset 0 0 0 3px var(--bg-background)"
+                      }
+                    : { borderColor: "var(--text-muted)" }
+                }
+                className="organizer-m-0 organizer-h-[18px] organizer-w-[18px] organizer-shrink-0 organizer-cursor-pointer organizer-appearance-none organizer-rounded-full organizer-border-2 organizer-bg-transparent focus-visible:organizer-outline focus-visible:organizer-outline-2 focus-visible:organizer-outline-offset-2 focus-visible:organizer-outline-[var(--color-primary)]"
               />
               <span className="organizer-flex organizer-flex-1 organizer-flex-col organizer-gap-0.5 organizer-text-left">
                 <span className="organizer-flex organizer-items-center organizer-gap-2 organizer-text-[15px] organizer-font-semibold">
@@ -277,7 +286,9 @@ const PaywallModal: React.FC = () => {
               className="organizer-min-h-[46px] organizer-rounded-xl organizer-bg-primary organizer-px-4 organizer-text-[15px] organizer-font-semibold organizer-text-white organizer-transition-colors hover:organizer-bg-primary-hover disabled:organizer-cursor-not-allowed disabled:organizer-opacity-60">
               {isStartingTrial
                 ? t("startingTrial")
-                : t("startFreeTrial", { days: TRIAL_DAYS })}
+                : cameForTrial
+                  ? t("startMyTrial")
+                  : t("startFreeTrial", { days: TRIAL_DAYS })}
             </button>
             <button
               type="button"
@@ -299,7 +310,7 @@ const PaywallModal: React.FC = () => {
         )}
       </div>
 
-      <ul className="organizer-mx-6 organizer-mt-5 organizer-grid organizer-grid-cols-2 organizer-gap-x-4 organizer-gap-y-2.5 organizer-border-t organizer-border-border-default organizer-pt-4">
+      <ul className="organizer-mx-6 organizer-mt-5 organizer-flex organizer-flex-col organizer-gap-2.5 organizer-border-t organizer-border-border-default organizer-pt-4">
         {CORE_BENEFITS.map((key) => (
           <li
             key={key}
@@ -313,7 +324,7 @@ const PaywallModal: React.FC = () => {
             key={feature.id}
             className="organizer-flex organizer-items-center organizer-gap-2 organizer-text-[13px]">
             <CheckDot />
-            <span className="organizer-truncate">
+            <span className="organizer-min-w-0 organizer-flex-1 organizer-truncate">
               {t(FEATURE_LABELS[feature.id])}
             </span>
             {feature.status === "new" ? (

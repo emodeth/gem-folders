@@ -88,15 +88,21 @@ const SignInPaywallModal: React.FC = () => {
 
       <div className="organizer-mb-4 organizer-px-6 organizer-text-center">
         <div className="organizer-mb-1 organizer-text-sm organizer-text-text-secondary">
-          {t("limitReached")}
+          {isTrialFlow ? t("trialSignInFirst") : t("limitReached")}
         </div>
-        <h1 className="organizer-text-balance organizer-text-xl organizer-font-bold">
-          {t("signInUpgradePrefix")}
-          <span className="organizer-bg-gradient-to-r organizer-from-[var(--color-primary)] organizer-to-blue-400 organizer-bg-clip-text organizer-text-transparent">
-            {t("signInUpgradeHighlight")}
-          </span>
-          {t("signInUpgradeSuffix")}
-        </h1>
+        {isTrialFlow ? (
+          <h1 className="organizer-text-balance organizer-text-xl organizer-font-bold">
+            {t("trialSignInHeadline", { days: TRIAL_DAYS })}
+          </h1>
+        ) : (
+          <h1 className="organizer-text-balance organizer-text-xl organizer-font-bold">
+            {t("signInUpgradePrefix")}
+            <span className="organizer-bg-gradient-to-r organizer-from-[var(--color-primary)] organizer-to-blue-400 organizer-bg-clip-text organizer-text-transparent">
+              {t("signInUpgradeHighlight")}
+            </span>
+            {t("signInUpgradeSuffix")}
+          </h1>
+        )}
       </div>
 
       <div className="organizer-mb-4 organizer-space-y-2 organizer-px-6">
