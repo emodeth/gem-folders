@@ -108,7 +108,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({
     if (userAccess.current_period_end) {
       const endDate = new Date(userAccess.current_period_end)
       if (endDate > new Date()) {
-        return userAccess.access_status
+        return userAccess.access_status === "premium"
+          ? "pro"
+          : userAccess.access_status
       }
     }
 

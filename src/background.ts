@@ -1,5 +1,5 @@
 import { supabase } from "~lib/supabase"
-import { POLAR_CHECKOUT_LINKS } from "~types/subscription"
+import { buildCheckoutUrl, POLAR_CHECKOUT_LINKS } from "~types/subscription"
 
 export type GoogleAuthMessage = {
   type: "GOOGLE_SIGN_IN"
@@ -120,26 +120,14 @@ chrome.runtime.onMessageExternal.addListener(
           const user = session?.session?.user
 
           if (user && user.email) {
-            let url: string = POLAR_CHECKOUT_LINKS.yearly
-            switch (request.plan) {
-              case "Monthly":
-                url = POLAR_CHECKOUT_LINKS.monthly
-                break
-              case "Yearly":
-                url = POLAR_CHECKOUT_LINKS.yearly
-                break
-              case "Lifetime":
-                url = POLAR_CHECKOUT_LINKS.lifetime
-                break
-              default:
-                url = POLAR_CHECKOUT_LINKS.yearly
-            }
+            // Yearly was retired; old website buttons fall back to lifetime.
+            const url: string =
+              request.plan === "Monthly"
+                ? POLAR_CHECKOUT_LINKS.monthly
+                : POLAR_CHECKOUT_LINKS.lifetime
+            const checkoutUrl = buildCheckoutUrl(url, user)
 
-            const checkoutUrl = new URL(url)
-            checkoutUrl.searchParams.set("customer_email", user.email)
-            checkoutUrl.searchParams.set("metadata[user_email]", user.email)
-
-            chrome.tabs.create({ url: checkoutUrl.toString() })
+            chrome.tabs.create({ url: checkoutUrl })
             sendResponse({ success: true, message: "Redirecting to payment" })
           } else {
             chrome.tabs.create({
