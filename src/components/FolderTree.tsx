@@ -177,7 +177,7 @@ const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: Folde
   }
 
   if (folders.length === 0) {
-    return <EmptyFolders />;
+    return <EmptyFolders showCreateAction />;
   }
 
   return (

@@ -10,6 +10,8 @@ const buttonVariants = cva(
       variant: {
         default:
           "organizer-px-3 organizer-py-1.5 organizer-rounded-lg organizer-bg-bg-button-surface organizer-text-text-primary hover:organizer-opacity-90 organizer-cursor-pointer",
+        primary:
+          "organizer-px-3 organizer-py-1.5 organizer-rounded-lg organizer-text-white organizer-bg-primary hover:organizer-bg-primary-hover organizer-cursor-pointer",
         surface:
           "organizer-px-3 organizer-py-1.5 organizer-rounded-lg organizer-bg-bg-button-surface organizer-text-text-primary hover:organizer-opacity-90 organizer-cursor-pointer",
         cancel:
