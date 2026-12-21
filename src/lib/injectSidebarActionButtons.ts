@@ -24,6 +24,7 @@ import {
   type Folder
 } from "./storage"
 import { supabase } from "./supabase"
+import { hasActiveAccess } from "../types/subscription"
 
 const ACTIONS_WRAPPER_CLASS = "gemfolders-sidebar-actions"
 const BOOKMARK_BUTTON_CLASS = "gemfolders-organizer-bookmark-btn"
@@ -88,10 +89,8 @@ const checkUserProStatus = async (): Promise<boolean> => {
       .eq("user_id", session.user.id)
       .single()
 
-    const isPro =
-      userAccess?.access_status === "lifetime" ||
-      (userAccess?.current_period_end &&
-        new Date(userAccess.current_period_end) > new Date())
+    // Lifetime, or any unexpired period (paid subscription or 7-day trial).
+    const isPro = hasActiveAccess(userAccess)
 
     userAccessCache = { isPro: Boolean(isPro), checkedAt: Date.now() }
     return Boolean(isPro)

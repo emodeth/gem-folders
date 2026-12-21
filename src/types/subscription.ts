@@ -1,4 +1,4 @@
-export type AccessLevel = "free" | "pro" | "yearly" | "lifetime"
+export type AccessLevel = "free" | "trial" | "pro" | "yearly" | "lifetime"
 
 // Values stored in user_access.access_status. "premium" is a legacy value
 // treated as "pro".
@@ -10,6 +10,7 @@ export interface UserAccess {
   polar_order_id: string | null
   access_status: StoredAccessStatus
   current_period_end: string | null
+  trial_used_at?: string | null
   created_at: string
   updated_at: string
 }
@@ -67,10 +68,47 @@ export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
  */
 export function buildCheckoutUrl(
   baseUrl: string,
-  user: { id?: string | null; email?: string | null } | null | undefined
+  user: { id?: string | null; email?: string | null } | null | undefined,
+  discountCode?: string | null
 ): string {
   const url = new URL(baseUrl)
   if (user?.id) url.searchParams.set("reference_id", user.id)
   if (user?.email) url.searchParams.set("customer_email", user.email)
+  const code = discountCode?.trim()
+  if (code) url.searchParams.set("discount_code", code)
   return url.toString()
+}
+
+type AccessRow = Pick<UserAccess, "access_status" | "current_period_end"> | null | undefined
+
+const isUnexpired = (periodEnd: string | null | undefined, now: Date) =>
+  !!periodEnd && new Date(periodEnd).getTime() > now.getTime()
+
+/** Paid access only (lifetime, or an unexpired monthly/yearly subscription). A trial is not paid. */
+export function hasPaidAccess(access: AccessRow, now: Date = new Date()): boolean {
+  if (!access) return false
+  if (access.access_status === "lifetime") return true
+  return (
+    (access.access_status === "pro" ||
+      access.access_status === "yearly" ||
+      access.access_status === "premium") &&
+    isUnexpired(access.current_period_end, now)
+  )
+}
+
+/** Any Pro access, including an unexpired trial. */
+export function hasActiveAccess(access: AccessRow, now: Date = new Date()): boolean {
+  if (!access) return false
+  if (access.access_status === "lifetime") return true
+  return isUnexpired(access.current_period_end, now)
+}
+
+/** Resolves the effective access level. Expired trials/subscriptions are "free". */
+export function resolveAccessLevel(access: AccessRow, now: Date = new Date()): AccessLevel {
+  if (!access) return "free"
+  if (access.access_status === "lifetime") return "lifetime"
+  if (isUnexpired(access.current_period_end, now)) {
+    return access.access_status === "premium" ? "pro" : access.access_status
+  }
+  return "free"
 }

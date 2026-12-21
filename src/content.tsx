@@ -24,6 +24,7 @@ import { setupRenameHandler } from "~lib/renameHandler"
 
 import Sidebar from "./components/Sidebar"
 import ModalManager from "./components/ModalManager"
+import { TrialEndedNotifier } from "./components/TrialReminders"
 import OnboardingTrigger from "./components/OnboardingTrigger"
 import SidebarButtonContainer from "./components/SidebarButtonContainer"
 
@@ -154,6 +155,7 @@ const PlasmoOverlay = () => {
                     <ChatProvider>
                       <TierLimitsProvider>
                         <OnboardingTrigger />
+                        <TrialEndedNotifier />
                         <SidebarButtonContainer onClick={toggleSidebar} />
                         <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />
                         <ModalManager enablePaywallListener={true} />

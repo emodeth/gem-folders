@@ -26,6 +26,7 @@ import {
   type Folder
 } from "./storage"
 import { supabase } from "./supabase"
+import { hasActiveAccess } from "../types/subscription"
 
 const GEMFOLDERS_MENU_ITEM_ATTR = "data-gemfolders-menu-item"
 const INJECTED_CLASS_NAMES = {
@@ -92,10 +93,8 @@ const checkUserProStatus = async (): Promise<boolean> => {
       .eq("user_id", session.user.id)
       .single()
 
-    const isPro =
-      userAccess?.access_status === "lifetime" ||
-      (userAccess?.current_period_end &&
-        new Date(userAccess.current_period_end) > new Date())
+    // Lifetime, or any unexpired period (paid subscription or 7-day trial).
+    const isPro = hasActiveAccess(userAccess)
 
     userAccessCache = { isPro: !!isPro, checkedAt: Date.now() }
     return !!isPro

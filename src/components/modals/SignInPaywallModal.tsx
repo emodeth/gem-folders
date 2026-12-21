@@ -10,12 +10,14 @@ import {
 } from "../../context/TierLimitsContext"
 import { signInWithGoogle } from "../../lib/googleAuth"
 import { useI18n } from "../../lib/i18n"
+import { TRIAL_DAYS } from "../../lib/paywall"
 import { usePaywallTracking } from "../../lib/usePaywallTracking"
 import GoogleIcon from "../ui/GoogleIcon"
 
 const SignInPaywallModal: React.FC = () => {
-  const { onClose, data } = useModal()
+  const { onClose, onOpen, data } = useModal()
   usePaywallTracking("sign_in", data?.reason)
+  const isTrialFlow = data?.afterSignIn === "trial_offer"
   const { refreshSession } = useAuth()
   const { t } = useI18n()
   const [isLoading, setIsLoading] = useState(false)
@@ -29,7 +31,12 @@ const SignInPaywallModal: React.FC = () => {
       } else {
         await refreshSession()
         toast.success(t("signInSuccess"), { duration: 1000 })
-        onClose()
+        if (isTrialFlow) {
+          // Back to the paywall so the user can start the trial they came for.
+          onOpen("paywall", { reason: "trial_offer" })
+        } else {
+          onClose()
+        }
       }
     } catch (error) {
       toast.error(t("unexpectedError"))
@@ -135,6 +142,23 @@ const SignInPaywallModal: React.FC = () => {
             {t("sentencePeriod")}
           </span>
         </div>
+
+        {isTrialFlow && (
+          <div className="organizer-mb-4 organizer-flex organizer-items-start organizer-gap-2">
+            <div className="organizer-mt-0.5">
+              <div className="organizer-rounded-full organizer-bg-[var(--color-primary)]/20 organizer-p-1">
+                <Check
+                  aria-hidden="true"
+                  size={12}
+                  className="organizer-text-[var(--color-primary)]"
+                />
+              </div>
+            </div>
+            <span className="organizer-text-pretty organizer-text-xs organizer-text-text-secondary">
+              {t("signInTrialHint", { days: TRIAL_DAYS })}
+            </span>
+          </div>
+        )}
 
         <button
           type="button"
