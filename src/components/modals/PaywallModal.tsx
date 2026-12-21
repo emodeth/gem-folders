@@ -2,19 +2,14 @@ import React from 'react';
 import { X, Check } from 'lucide-react';
 import { useModal } from '../../context/ModalContext';
 import { useAuth } from '../../context/AuthContext';
-import { POLAR_CHECKOUT_LINKS } from '../../types/subscription';
+import { buildCheckoutUrl, POLAR_CHECKOUT_LINKS } from '../../types/subscription';
 
 const PaywallModal: React.FC = () => {
   const { onClose } = useModal();
   const { user } = useAuth();
 
   const openCheckout = (url: string) => {
-    const checkoutUrl = new URL(url);
-    if (user?.email) {
-      checkoutUrl.searchParams.set('customer_email', user.email);
-      checkoutUrl.searchParams.set('metadata[user_email]', user.email);
-    }
-    window.open(checkoutUrl.toString(), '_blank');
+    window.open(buildCheckoutUrl(url, user), '_blank');
     onClose();
   };
 
@@ -43,26 +38,8 @@ const PaywallModal: React.FC = () => {
           className="organizer-bg-bg-surface hover:organizer-bg-bg-surface-hover organizer-border organizer-border-border-default organizer-rounded-xl organizer-p-4 organizer-flex organizer-flex-col organizer-items-center organizer-justify-center organizer-cursor-pointer organizer-transition-colors"
         >
           <div className="organizer-text-xs organizer-font-bold organizer-text-text-secondary organizer-uppercase organizer-tracking-wider organizer-mb-1">Lifetime</div>
-          <div className="organizer-text-2xl organizer-font-bold">$49.99</div>
-        </div>
-
-        <div
-          onClick={() => openCheckout(POLAR_CHECKOUT_LINKS.yearly)}
-          className="organizer-relative organizer-group organizer-cursor-pointer"
-        >
-          <div className="organizer-absolute -organizer-inset-0.5 organizer-bg-gradient-to-r organizer-from-[var(--color-primary)] organizer-to-cyan-500 organizer-rounded-xl organizer-opacity-75 group-hover:organizer-opacity-100 organizer-blur-[2px] organizer-transition-all"></div>
-          <div className="organizer-relative organizer-bg-bg-surface group-hover:organizer-bg-bg-surface-hover organizer-rounded-xl organizer-p-4 organizer-flex organizer-flex-col organizer-items-center organizer-justify-center organizer-border organizer-border-[var(--color-primary)]/30 organizer-transition-colors">
-            <div className="organizer-absolute organizer-top-0 organizer-right-0 organizer-transform organizer-translate-x-2 -organizer-translate-y-2">
-              <span className="organizer-bg-primary organizer-text-white organizer-text-[10px] organizer-font-bold organizer-px-2 organizer-py-0.5 organizer-rounded-full organizer-uppercase organizer-tracking-wide">
-                Most Popular
-              </span>
-            </div>
-            <div className="organizer-text-xs organizer-font-bold organizer-text-text-secondary organizer-uppercase organizer-tracking-wider organizer-mb-1">Yearly</div>
-            <div className="organizer-flex organizer-items-baseline organizer-gap-1">
-              <span className="organizer-text-2xl organizer-font-bold">$29.99</span>
-              <span className="organizer-text-sm organizer-text-text-secondary">/year</span>
-            </div>
-          </div>
+          <div className="organizer-text-2xl organizer-font-bold">$29.99</div>
+          <div className="organizer-text-xs organizer-text-text-secondary">One-time payment · No subscription</div>
         </div>
 
         <div
@@ -71,7 +48,7 @@ const PaywallModal: React.FC = () => {
         >
           <div className="organizer-text-xs organizer-font-bold organizer-text-text-secondary organizer-uppercase organizer-tracking-wider organizer-mb-1">Monthly</div>
           <div className="organizer-flex organizer-items-baseline organizer-gap-1">
-            <span className="organizer-text-2xl organizer-font-bold">$4.99</span>
+            <span className="organizer-text-2xl organizer-font-bold">$3.99</span>
             <span className="organizer-text-sm organizer-text-text-secondary">/month</span>
           </div>
         </div>

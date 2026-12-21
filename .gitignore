@@ -37,3 +37,9 @@ keys.json
 
 # typescript
 .tsbuildinfo
+
+# Local database backups (contain user data)
+backup-*.sql
+
+# Local ops report (contains customer data)
+OPS_REPORT.md

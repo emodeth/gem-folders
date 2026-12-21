@@ -1,290 +1,239 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2"
 
-const POLAR_WEBHOOK_SECRET = Deno.env.get("POLAR_WEBHOOK_SECRET")!
+import {
+  resolveAccess,
+  type PolarEvent,
+  type ProductConfig,
+  type UserAccessRow
+} from "./resolveAccess.ts"
+
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!
 
-interface PolarWebhookPayload {
-  type: string
-  data: {
-    id: string
-    customer_id: string
-    customer_email?: string
-    customer?: {
-      email?: string
-      id?: string
-    }
-    product?: {
-      id: string
-      name: string
-    }
-    price?: {
-      id: string
-      type: "one_time" | "recurring"
-      recurring_interval?: "month" | "year"
-    }
-    subscription?: {
-      id: string
-      status: string
-      current_period_end: string
-    }
-    order?: {
-      id: string
-    }
-    user_id?: string
-    metadata?: Record<string, string>
+const env = (name: string) => (Deno.env.get(name) || "").trim()
+const list = (name: string) =>
+  env(name)
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+
+type PolarEnv = "production" | "sandbox"
+
+const SECRETS: Array<[PolarEnv, string]> = [
+  ["production", env("POLAR_WEBHOOK_SECRET")],
+  ["sandbox", env("POLAR_SANDBOX_WEBHOOK_SECRET")]
+]
+
+// Product ids are not secret; env vars override the defaults.
+const listOr = (name: string, fallback: string) => {
+  const v = list(name)
+  return v.length ? v : [fallback]
+}
+
+const PRODUCTS: Record<PolarEnv, ProductConfig> = {
+  production: {
+    lifetime: listOr("POLAR_LIFETIME_PRODUCT_ID", "62a9e785-13d9-4423-9387-4f0bdc86cbc9"),
+    yearly: listOr("POLAR_YEARLY_PRODUCT_ID", "f1e5edfa-6537-4943-a360-bc914b894953"),
+    monthly: listOr("POLAR_MONTHLY_PRODUCT_ID", "0d78b032-6adb-4f12-8f47-91347d6a42d2")
+  },
+  sandbox: {
+    lifetime: listOr("POLAR_SANDBOX_LIFETIME_PRODUCT_ID", "a6703cf9-fd42-4522-bf46-62f59b10af05"),
+    yearly: listOr("POLAR_SANDBOX_YEARLY_PRODUCT_ID", "12e02143-5a02-4e4d-b2ff-062fd336fe4d"),
+    monthly: listOr("POLAR_SANDBOX_MONTHLY_PRODUCT_ID", "0eb79890-b299-4d74-bf1d-7d4d07c540b8")
   }
 }
 
-async function verifyWebhookSignature(
-  payload: string,
-  signature: string,
-  timestamp: string,
-  webhookId: string,
-  secret: string
-): Promise<boolean> {
-  try {
-    const encoder = new TextEncoder()
+// Sandbox purchases write to the production database, so only these users
+// may receive access from sandbox events.
+const SANDBOX_ALLOWED_USER_IDS = new Set(list("SANDBOX_ALLOWED_USER_IDS"))
 
-    const signedPayload = `${webhookId}.${timestamp}.${payload}`
+const SIGNATURE_TOLERANCE_SECONDS = 5 * 60
 
-    const key = await crypto.subtle.importKey(
-      "raw",
-      encoder.encode(secret),
-      { name: "HMAC", hash: "SHA-256" },
-      false,
-      ["sign"]
-    )
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
-    const signatureBytes = await crypto.subtle.sign(
-      "HMAC",
-      key,
-      encoder.encode(signedPayload)
-    )
+// Polar has issued secrets in different formats over time. Try the raw secret
+// string as the HMAC key (what the previous version did successfully) and, for
+// "whsec_<base64>" secrets, the decoded bytes (Standard Webhooks).
+function candidateKeys(secret: string): Uint8Array[] {
+  const keys = [new TextEncoder().encode(secret)]
+  if (secret.startsWith("whsec_")) {
+    try {
+      keys.push(Uint8Array.from(atob(secret.slice(6)), (c) => c.charCodeAt(0)))
+    } catch {
+      // not base64: raw key only
+    }
+  }
+  return keys
+}
 
-    const computedSignature = btoa(
-      String.fromCharCode(...new Uint8Array(signatureBytes))
-    )
+async function hmacBase64(key: Uint8Array, message: string): Promise<string> {
+  const cryptoKey = await crypto.subtle.importKey(
+    "raw",
+    key,
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  )
+  const sig = await crypto.subtle.sign(
+    "HMAC",
+    cryptoKey,
+    new TextEncoder().encode(message)
+  )
+  return btoa(String.fromCharCode(...new Uint8Array(sig)))
+}
 
-    const receivedSignatures = signature.split(" ").flatMap((s) => {
-      const parts = s.split(",")
-      return parts.filter((p) => p.length > 20 && !p.startsWith("v"))
+/** Standard Webhooks verification. Returns which Polar environment signed it. */
+async function verify(
+  body: string,
+  id: string | null,
+  timestamp: string | null,
+  signatureHeader: string | null
+): Promise<PolarEnv | null> {
+  if (!id || !timestamp || !signatureHeader) return null
+  const ts = Number(timestamp)
+  if (
+    !Number.isFinite(ts) ||
+    Math.abs(Date.now() / 1000 - ts) > SIGNATURE_TOLERANCE_SECONDS
+  ) {
+    return null
+  }
+  const received = signatureHeader
+    .split(" ")
+    .map((part) => part.split(",")[1])
+    .filter(Boolean)
+  for (const [polarEnv, secret] of SECRETS) {
+    if (!secret) continue
+    for (const key of candidateKeys(secret)) {
+      const expected = await hmacBase64(key, `${id}.${timestamp}.${body}`)
+      if (received.includes(expected)) return polarEnv
+    }
+  }
+  return null
+}
+
+interface PolarPayload extends PolarEvent {
+  data: PolarEvent["data"] & {
+    metadata?: Record<string, unknown>
+    customer?: { email?: string | null; external_id?: string | null } | null
+  }
+}
+
+async function resolveUserId(
+  supabase: ReturnType<typeof createClient>,
+  data: PolarPayload["data"]
+): Promise<string | null> {
+  const candidates = [
+    data.metadata?.user_id,
+    data.metadata?.reference_id,
+    data.customer?.external_id
+  ].filter((v): v is string => typeof v === "string" && UUID_RE.test(v))
+
+  for (const id of candidates) {
+    const { data: found } = await supabase.auth.admin.getUserById(id)
+    if (found?.user) return found.user.id
+  }
+
+  const email = data.customer?.email
+  if (email) {
+    const { data: id, error } = await supabase.rpc("find_user_id_by_email", {
+      p_email: email.toLowerCase()
     })
-
-    const isValid = receivedSignatures.includes(computedSignature)
-
-    if (isValid) {
-      console.log("Webhook signature verified")
-    } else {
-      console.error("Webhook signature verification failed")
-      console.error("Expected:", computedSignature)
-      console.error("Received:", receivedSignatures)
-    }
-
-    return isValid
-  } catch (error) {
-    console.error("Signature verification error:", error)
-    return false
+    if (error) throw new Error(`find_user_id_by_email failed: ${error.code}`)
+    if (typeof id === "string") return id
   }
+  return null
 }
 
-function getAccessLevel(priceType: string, interval?: string): string {
-  if (priceType === "one_time") {
-    return "lifetime"
-  }
-  if (interval === "year") {
-    return "yearly"
-  }
-  if (interval === "month") {
-    return "pro"
-  }
-  return "pro"
-}
+const RELEVANT = new Set([
+  "order.paid",
+  "subscription.created",
+  "subscription.updated",
+  "subscription.active",
+  "subscription.canceled",
+  "subscription.uncanceled",
+  "subscription.revoked"
+])
 
 Deno.serve(async (req) => {
   if (req.method !== "POST") {
     return new Response("Method not allowed", { status: 405 })
   }
 
+  const webhookId = req.headers.get("webhook-id")
   try {
     const body = await req.text()
-    const webhookId = req.headers.get("webhook-id")
-    const webhookTimestamp = req.headers.get("webhook-timestamp")
-    const webhookSignature = req.headers.get("webhook-signature")
+    const polarEnv = await verify(
+      body,
+      webhookId,
+      req.headers.get("webhook-timestamp"),
+      req.headers.get("webhook-signature")
+    )
+    if (!polarEnv) {
+      console.warn(`[polar-webhook] invalid signature id=${webhookId}`)
+      return new Response("Invalid signature", { status: 401 })
+    }
 
-    console.log("=== Webhook Request ===")
-    console.log("Event received, body length:", body.length)
-
-    if (
-      POLAR_WEBHOOK_SECRET &&
-      webhookId &&
-      webhookTimestamp &&
-      webhookSignature
-    ) {
-      const isValid = await verifyWebhookSignature(
-        body,
-        webhookSignature,
-        webhookTimestamp,
-        webhookId,
-        POLAR_WEBHOOK_SECRET
+    const payload: PolarPayload = JSON.parse(body)
+    const log = (msg: string) =>
+      console.log(
+        `[polar-webhook] env=${polarEnv} type=${payload.type} id=${webhookId} ${msg}`
       )
 
-      if (!isValid) {
-        console.error("Invalid webhook signature")
-        return new Response("Invalid signature", { status: 401 })
-      }
-    } else {
-      console.log("Skipping signature verification")
+    if (!RELEVANT.has(payload.type)) {
+      log("ignored")
+      return new Response("OK", { status: 200 })
     }
-
-    const payload: PolarWebhookPayload = JSON.parse(body)
-    console.log("Webhook type:", payload.type)
-    console.log("Webhook data:", JSON.stringify(payload.data, null, 2))
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY)
-
-    const email =
-      payload.data.customer_email || payload.data.customer?.email || null
-
-    switch (payload.type) {
-      case "checkout.created":
-        console.log("Checkout created:", payload.data.id)
-        break
-
-      case "order.created":
-      case "order.paid": {
-        if (!email) {
-          console.error("No customer email in order payload")
-          console.error("Payload data:", JSON.stringify(payload.data, null, 2))
-          return new Response("Missing customer email", { status: 400 })
-        }
-
-        const { data: userData, error: userError } =
-          await supabase.auth.admin.listUsers()
-        if (userError) {
-          console.error("Error fetching users:", userError)
-          return new Response("Error fetching users", { status: 500 })
-        }
-
-        const user = userData.users.find((u) => u.email === email)
-        if (!user) {
-          console.error("User not found for email:", email)
-          return new Response("User not found", { status: 404 })
-        }
-
-        const { error: upsertError } = await supabase
-          .from("user_access")
-          .upsert(
-            {
-              user_id: user.id,
-              polar_order_id: payload.data.id,
-              access_status: "lifetime",
-              current_period_end: null,
-              updated_at: new Date().toISOString()
-            },
-            {
-              onConflict: "user_id"
-            }
-          )
-
-        if (upsertError) {
-          console.error("Error upserting user_access:", upsertError)
-          return new Response("Database error", { status: 500 })
-        }
-
-        console.log("Lifetime access granted for user:", user.id)
-        break
-      }
-
-      case "subscription.created":
-      case "subscription.updated":
-      case "subscription.active": {
-        if (!email) {
-          console.error("No customer email in subscription payload")
-          console.error("Payload data:", JSON.stringify(payload.data, null, 2))
-          return new Response("Missing customer email", { status: 400 })
-        }
-
-        const { data: userData, error: userError } =
-          await supabase.auth.admin.listUsers()
-        if (userError) {
-          console.error("Error fetching users:", userError)
-          return new Response("Error fetching users", { status: 500 })
-        }
-
-        const user = userData.users.find((u) => u.email === email)
-        if (!user) {
-          console.error("User not found for email:", email)
-          return new Response("User not found", { status: 404 })
-        }
-
-        const accessLevel = getAccessLevel(
-          payload.data.price?.type || "recurring",
-          payload.data.price?.recurring_interval
-        )
-
-        const currentPeriodEnd = payload.data.subscription?.current_period_end
-
-        const { error: upsertError } = await supabase
-          .from("user_access")
-          .upsert(
-            {
-              user_id: user.id,
-              polar_subscription_id:
-                payload.data.subscription?.id || payload.data.id,
-              access_status: accessLevel,
-              current_period_end: currentPeriodEnd,
-              updated_at: new Date().toISOString()
-            },
-            {
-              onConflict: "user_id"
-            }
-          )
-
-        if (upsertError) {
-          console.error("Error upserting user_access:", upsertError)
-          return new Response("Database error", { status: 500 })
-        }
-
-        console.log(`Subscription ${accessLevel} granted for user:`, user.id)
-        break
-      }
-
-      case "subscription.canceled":
-      case "subscription.revoked": {
-        if (!email) {
-          console.log("No email in cancellation payload, skipping")
-          return new Response("OK", { status: 200 })
-        }
-
-        const { data: userData } = await supabase.auth.admin.listUsers()
-        const user = userData?.users.find((u) => u.email === email)
-
-        if (user) {
-          const { error: updateError } = await supabase
-            .from("user_access")
-            .update({
-              access_status: "canceled",
-              updated_at: new Date().toISOString()
-            })
-            .eq("user_id", user.id)
-
-          if (updateError) {
-            console.error("Error updating user_access:", updateError)
-          } else {
-            console.log("Subscription canceled for user:", user.id)
-          }
-        }
-        break
-      }
-
-      default:
-        console.log("Unhandled event type:", payload.type)
+    const userId = await resolveUserId(supabase, payload.data)
+    if (!userId) {
+      log("user=unmatched")
+      return new Response("User not found", { status: 404 })
     }
 
+    if (polarEnv === "sandbox" && !SANDBOX_ALLOWED_USER_IDS.has(userId)) {
+      log(`user=${userId} sandbox-not-allowed`)
+      return new Response("OK", { status: 200 })
+    }
+
+    const { data: current, error: readError } = await supabase
+      .from("user_access")
+      .select(
+        "access_status, polar_order_id, polar_subscription_id, current_period_end, last_polar_event_at"
+      )
+      .eq("user_id", userId)
+      .maybeSingle()
+    if (readError) {
+      log(`user=${userId} read-error=${readError.code}`)
+      return new Response("Database error", { status: 500 })
+    }
+
+    const update = resolveAccess(
+      payload,
+      (current as UserAccessRow | null) ?? null,
+      PRODUCTS[polarEnv]
+    )
+    if (!update) {
+      log(`user=${userId} no-change`)
+      return new Response("OK", { status: 200 })
+    }
+
+    const { error: writeError } = await supabase.from("user_access").upsert(
+      { user_id: userId, ...update, updated_at: new Date().toISOString() },
+      { onConflict: "user_id" }
+    )
+    if (writeError) {
+      log(`user=${userId} write-error=${writeError.code}`)
+      return new Response("Database error", { status: 500 })
+    }
+
+    log(`user=${userId} access=${update.access_status}`)
     return new Response("OK", { status: 200 })
   } catch (error) {
-    console.error("Webhook error:", error)
+    console.error(
+      `[polar-webhook] id=${webhookId} error=${error instanceof Error ? error.message : "unknown"}`
+    )
     return new Response("Internal server error", { status: 500 })
   }
 })
