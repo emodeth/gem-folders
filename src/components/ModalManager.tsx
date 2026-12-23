@@ -13,6 +13,7 @@ import AddToFolderModal from '~components/modals/AddToFolderModal';
 
 import PaywallModal from '~components/modals/PaywallModal';
 import SignInPaywallModal from '~components/modals/SignInPaywallModal';
+import PromptModal from '~components/modals/PromptModal';
 import OnboardingModal from '~components/modals/OnboardingModal';
 
 interface ModalManagerProps {
@@ -85,7 +86,7 @@ const ModalManager: React.FC<ModalManagerProps> = ({ enablePaywallListener = fal
   if (!isOpen || !type) return null;
 
   const isTopPositioned = type === 'deleteFolder' || type === 'renameFolderModal' || type === 'renameChatModal' || type === 'deleteChatModal';
-  const isTransparentOverlay = type === 'createFolder' || type === 'addSubfolder';
+  const isTransparentOverlay = type === 'createFolder' || type === 'addSubfolder' || type === 'prompt';
 
   const handleOverlayClick = (e: React.MouseEvent) => {
     if (type === 'addSubfolder') {
@@ -123,6 +124,7 @@ const ModalManager: React.FC<ModalManagerProps> = ({ enablePaywallListener = fal
         {type === 'addToFolder' && <AddToFolderModal />}
         {type === 'paywall' && <PaywallModal />}
         {type === 'signInPaywall' && <SignInPaywallModal />}
+        {type === 'prompt' && <PromptModal />}
         {type === 'onboarding' && <OnboardingModal />}
       </div>
     </div>

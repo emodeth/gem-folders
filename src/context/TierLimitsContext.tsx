@@ -2,6 +2,7 @@ import React, { createContext, useCallback, useContext, useMemo } from "react"
 
 import { PAYWALL_ENABLED } from "~lib/featureFlags"
 import type { Folder } from "~lib/storage"
+import { FREE_TIER_LIMITS, NOT_LOGGED_IN_LIMITS } from "~lib/tierLimits"
 
 import { useAuth } from "./AuthContext"
 import { useBookmark } from "./BookmarkContext"
@@ -10,19 +11,7 @@ import { useModal } from "./ModalContext"
 import { usePromptsOptional } from "./PromptContext"
 import { useSubscription } from "./SubscriptionContext"
 
-export const NOT_LOGGED_IN_LIMITS = {
-  maxBookmarks: 5,
-  maxFolders: 5,
-  maxSubfolderDepth: 1,
-  maxPrompts: 3
-} as const
-
-export const FREE_TIER_LIMITS = {
-  maxBookmarks: 10,
-  maxFolders: 10,
-  maxSubfolderDepth: 2,
-  maxPrompts: 3
-} as const
+export { FREE_TIER_LIMITS, NOT_LOGGED_IN_LIMITS }
 
 interface TierLimitsContextType {
   // Counts

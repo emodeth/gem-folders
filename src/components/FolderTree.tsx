@@ -7,6 +7,7 @@ import EmptyFolders from "./EmptyFolders";
 import { useFolder } from "../context/FolderContext";
 import type { Folder } from "~lib/storage";
 import { truncateText } from "~lib/utils";
+import { useI18n } from "~lib/i18n";
 import { BULK_ACTIONS_ENABLED } from "~lib/featureFlags";
 import BulkActionBar, { BulkSelectionContext } from "./BulkActionBar";
 
@@ -21,6 +22,7 @@ interface FolderTreeProps {
 
 const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: FolderTreeProps) => {
   const { folders: contextFolders, onCreate, onMove } = useFolder();
+  const { t } = useI18n();
   const folders = propFolders ?? contextFolders;
   const [expandedIds, setExpandedIds] = React.useState<Set<string>>(new Set());
   const treeRef = React.useRef<TreeApi<Folder> | null>(null);
@@ -212,7 +214,7 @@ const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: Folde
   if (!folders) return null;
 
   if (searchTerm && filteredFolders.length === 0) {
-    return <EmptyFolders message="No results found" description="Try adjusting your search" />;
+    return <EmptyFolders message={t("noResults")} description={t("tryDifferentSearch")} />;
   }
 
   if (folders.length === 0) {
