@@ -40,7 +40,7 @@ export interface StartTrialResponse {
   trial_used_at: string | null
 }
 
-const SubscriptionContext = createContext<SubscriptionContextType | undefined>(
+export const SubscriptionContext = createContext<SubscriptionContextType | undefined>(
   undefined
 )
 

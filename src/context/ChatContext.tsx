@@ -39,7 +39,7 @@ const initialChatContextMenuState: ChatContextMenuState = {
   originalId: undefined,
 }
 
-const ChatContext = createContext<ChatContextType | undefined>(undefined)
+export const ChatContext = createContext<ChatContextType | undefined>(undefined)
 
 export const ChatProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [chatContextMenu, setChatContextMenu] = useState<ChatContextMenuState>(initialChatContextMenuState)

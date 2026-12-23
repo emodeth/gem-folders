@@ -35,7 +35,7 @@ interface TierLimitsContextType {
   getFolderDepth: (folderId: string) => number
 }
 
-const TierLimitsContext = createContext<TierLimitsContextType | undefined>(undefined)
+export const TierLimitsContext = createContext<TierLimitsContextType | undefined>(undefined)
 
 const countAllFolders = (folders: Folder[]): number => {
   let count = 0

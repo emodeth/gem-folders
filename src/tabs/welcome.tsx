@@ -1,16 +1,7 @@
-import {
-  Bookmark,
-  Check,
-  ChevronDown,
-  Folder,
-  FolderPlus,
-  MessageSquareText,
-  PanelRight,
-  Search,
-  SquareSlash
-} from "lucide-react"
+import { Check, PanelRight } from "lucide-react"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 
+import WelcomePreview, { type PreviewFeature } from "~components/WelcomePreview"
 import { track } from "~lib/analytics"
 import { usePageI18n, type TranslationKey } from "~lib/i18n"
 import { TRIAL_DAYS } from "~lib/paywall"
@@ -18,12 +9,11 @@ import { FREE_TIER_LIMITS, NOT_LOGGED_IN_LIMITS } from "~lib/tierLimits"
 import { requestTrial } from "~lib/trialIntent"
 import { SUBSCRIPTION_PLANS } from "~types/subscription"
 
+import "../style.css"
 import "./welcome.css"
 
 const GEMINI_URL = "https://gemini.google.com/app"
 const WEBSITE_URL = "https://www.gemfolders.com"
-
-type T = ReturnType<typeof usePageI18n>["t"]
 
 // Use the icon Plasmo already ships for the manifest instead of bundling
 // another copy of the image into this page.
@@ -42,116 +32,41 @@ const getIconUrl = (): string | undefined => {
 const priceOf = (id: string) =>
   `$${(SUBSCRIPTION_PLANS.find((plan) => plan.id === id)?.price ?? 0).toFixed(2)}`
 
-// --- Small pictures of the real UI (decorative) ----------------------------
-
-const ROW =
-  "organizer-flex organizer-h-8 organizer-items-center organizer-gap-2 organizer-rounded-md organizer-px-2 organizer-text-[13px] organizer-text-text-primary"
-const PANEL =
-  "organizer-w-full organizer-max-w-[260px] organizer-rounded-xl organizer-border organizer-border-border-default organizer-bg-bg-card organizer-p-2 organizer-shadow-sm"
-
-const Label: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <span className="organizer-min-w-0 organizer-flex-1 organizer-truncate">{children}</span>
-)
-
-const FoldersPicture = ({ t }: { t: T }) => (
-  <div className={PANEL}>
-    <div className={ROW}>
-      <ChevronDown size={14} className="organizer-shrink-0 organizer-text-text-muted" />
-      <Folder size={15} fill="#4fc3f7" stroke="#4fc3f7" className="organizer-shrink-0" />
-      <Label>{t("welcomeDemoFolderTravel")}</Label>
-    </div>
-    <div className={`${ROW} organizer-pl-8`}>
-      <MessageSquareText size={14} className="organizer-shrink-0 organizer-text-text-muted" />
-      <Label>{t("welcomeDemoChatTravel")}</Label>
-    </div>
-    <div className={ROW}>
-      <span className="organizer-w-[14px]" />
-      <Folder size={15} fill="#81c784" stroke="#81c784" className="organizer-shrink-0" />
-      <Label>{t("welcomeDemoFolderWork")}</Label>
-    </div>
-  </div>
-)
-
-const AddPicture = ({ t }: { t: T }) => (
-  <div className="organizer-flex organizer-w-full organizer-max-w-[260px] organizer-flex-col organizer-gap-1.5">
-    <div className={`${ROW} organizer-border organizer-border-border-default organizer-bg-bg-card`}>
-      <Label>{t("welcomeDemoChatTravel")}</Label>
-      <span className="organizer-text-text-muted">⋮</span>
-    </div>
-    <div className={`${PANEL} organizer-ml-auto !organizer-w-[82%] !organizer-p-1`}>
-      <div className={`${ROW} organizer-bg-bg-surface-hover`}>
-        <FolderPlus size={14} className="organizer-shrink-0 organizer-text-primary" />
-        <Label>{t("addToFolder")}</Label>
-      </div>
-      <div className={ROW}>
-        <Bookmark size={14} className="organizer-shrink-0 organizer-text-text-muted" />
-        <Label>{t("bookmark")}</Label>
-      </div>
-    </div>
-  </div>
-)
-
-const SearchPicture = ({ t }: { t: T }) => (
-  <div className={PANEL}>
-    <div className={`${ROW} organizer-mb-1 organizer-bg-bg-surface-hover`}>
-      <Search size={14} className="organizer-shrink-0 organizer-text-text-muted" />
-      <Label>{t("welcomeDemoSearch")}</Label>
-    </div>
-    {(["welcomeDemoChatTravel", "welcomeDemoChatHotel"] as const).map((key) => (
-      <div key={key} className={ROW}>
-        <MessageSquareText size={14} className="organizer-shrink-0 organizer-text-text-muted" />
-        <Label>{t(key)}</Label>
-        <Bookmark size={14} fill="currentColor" className="organizer-shrink-0 organizer-text-primary" />
-      </div>
-    ))}
-  </div>
-)
-
-const PromptsPicture = ({ t }: { t: T }) => (
-  <div className="organizer-flex organizer-w-full organizer-max-w-[260px] organizer-flex-col organizer-gap-1.5">
-    <div className={`${PANEL} !organizer-p-1`}>
-      <div className={`${ROW} organizer-bg-bg-surface-hover`}>
-        <SquareSlash size={14} className="organizer-shrink-0 organizer-text-primary" />
-        <Label>{t("welcomeDemoPrompt1")}</Label>
-      </div>
-      <div className={ROW}>
-        <SquareSlash size={14} className="organizer-shrink-0 organizer-text-text-muted" />
-        <Label>{t("welcomeDemoPrompt2")}</Label>
-      </div>
-    </div>
-    <div className="organizer-flex organizer-h-9 organizer-items-center organizer-rounded-full organizer-border organizer-border-border-default organizer-bg-bg-card organizer-px-4 organizer-text-[13px] organizer-text-text-primary">
-      /<span className="organizer-ml-0.5 organizer-h-4 organizer-w-px organizer-bg-primary" />
-    </div>
-  </div>
-)
-
-const TOUR: {
-  title: TranslationKey
-  body: TranslationKey
-  Picture: React.FC<{ t: T }>
-}[] = [
-  { title: "welcomeStep1Title", body: "welcomeStep1Body", Picture: FoldersPicture },
-  { title: "welcomeStep2Title", body: "welcomeStep2Body", Picture: AddPicture },
-  { title: "welcomeStep3Title", body: "welcomeStep3Body", Picture: SearchPicture },
-  { title: "welcomeStep4Title", body: "welcomeStep4Body", Picture: PromptsPicture }
+const FEATURES: { id: PreviewFeature; title: TranslationKey; body: TranslationKey }[] = [
+  { id: "folders", title: "welcomeStep1Title", body: "welcomeStep1Body" },
+  { id: "add", title: "welcomeStep2Title", body: "welcomeStep2Body" },
+  { id: "bookmarks", title: "welcomeStep3Title", body: "welcomeStep3Body" },
+  { id: "prompts", title: "welcomeStep4Title", body: "welcomeStep4Body" }
 ]
 
-// --- Shared bits -----------------------------------------------------------
+const DARK_QUERY = "(prefers-color-scheme: dark)"
+
+const usePageTheme = () => {
+  const [dark, setDark] = useState(() => globalThis.matchMedia(DARK_QUERY).matches)
+  useEffect(() => {
+    const query = globalThis.matchMedia(DARK_QUERY)
+    const update = () => setDark(query.matches)
+    query.addEventListener("change", update)
+    return () => query.removeEventListener("change", update)
+  }, [])
+  return dark ? "dark" : "light"
+}
 
 const FOCUS =
   "focus-visible:organizer-outline focus-visible:organizer-outline-2 focus-visible:organizer-outline-offset-2 focus-visible:organizer-outline-primary"
-const BUTTON = `organizer-inline-flex organizer-min-h-11 organizer-cursor-pointer organizer-items-center organizer-justify-center organizer-rounded-xl organizer-px-6 organizer-text-[15px] organizer-font-semibold organizer-no-underline organizer-transition-colors ${FOCUS}`
+// Both steps fill the same two button slots, so the buttons never move.
+const BUTTON = `organizer-inline-flex organizer-h-12 organizer-w-full organizer-cursor-pointer organizer-items-center organizer-justify-center organizer-rounded-xl organizer-px-4 organizer-text-center organizer-text-[15px] organizer-font-semibold organizer-leading-tight organizer-no-underline organizer-transition-colors sm:organizer-w-[340px] ${FOCUS}`
 const PRIMARY_BUTTON = `${BUTTON} organizer-bg-primary organizer-text-white hover:organizer-bg-primary-hover`
 const SECONDARY_BUTTON = `${BUTTON} organizer-border organizer-border-border-default organizer-bg-bg-card organizer-text-text-primary hover:organizer-bg-bg-surface-hover`
-const TEXT_LINK = `organizer-cursor-pointer organizer-rounded organizer-text-sm organizer-font-medium organizer-text-text-secondary organizer-underline-offset-4 hover:organizer-underline ${FOCUS}`
+const PLAN = "organizer-flex organizer-flex-1 organizer-flex-col organizer-justify-center organizer-gap-7 organizer-p-8 lg:organizer-px-14"
 
 const Benefit: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <li className="organizer-flex organizer-items-start organizer-gap-2.5 organizer-text-sm organizer-text-text-primary">
+  <li className="organizer-flex organizer-items-start organizer-gap-3 organizer-text-[15px] organizer-leading-6 organizer-text-text-primary">
     <Check
-      size={16}
+      size={18}
       strokeWidth={2.5}
       aria-hidden="true"
-      className="organizer-mt-0.5 organizer-shrink-0 organizer-text-primary"
+      className="organizer-mt-[3px] organizer-shrink-0 organizer-text-primary"
     />
     <span>{children}</span>
   </li>
@@ -161,6 +76,8 @@ const Welcome = () => {
   const { language, t } = usePageI18n()
   const iconUrl = useMemo(getIconUrl, [])
   const [step, setStep] = useState<"tour" | "plan">("tour")
+  const [feature, setFeature] = useState<PreviewFeature>("folders")
+  const theme = usePageTheme()
   const headingRef = useRef<HTMLHeadingElement>(null)
   const isFirstRender = useRef(true)
 
@@ -196,158 +113,196 @@ const Welcome = () => {
   ] as const
 
   return (
-    <main className="organizer-flex organizer-min-h-screen organizer-w-full organizer-flex-col organizer-items-center organizer-justify-center organizer-gap-7 organizer-bg-bg-background organizer-px-6 organizer-py-8 organizer-font-sans organizer-text-text-primary">
-      <nav aria-label={t("welcomeTitle")}>
-        <ol className="organizer-flex organizer-items-center organizer-gap-3 organizer-text-[13px]">
-          {steps.map((item, index) => {
-            const current = item.id === step
-            return (
-              <li key={item.id} className="organizer-flex organizer-items-center organizer-gap-3">
-                {index > 0 && (
-                  <span aria-hidden="true" className="organizer-h-px organizer-w-8 organizer-bg-border-default" />
-                )}
-                <button
-                  type="button"
-                  aria-current={current ? "step" : undefined}
-                  onClick={() => setStep(item.id)}
-                  className={`organizer-flex organizer-items-center organizer-gap-2 organizer-rounded-full ${FOCUS} ${
-                    current
-                      ? "organizer-font-semibold organizer-text-text-primary"
-                      : "organizer-text-text-muted"
-                  }`}>
-                  <span
-                    aria-hidden="true"
-                    className={`organizer-flex organizer-h-6 organizer-w-6 organizer-items-center organizer-justify-center organizer-rounded-full organizer-text-xs organizer-font-semibold ${
-                      current
-                        ? "organizer-bg-primary organizer-text-white"
-                        : "organizer-border organizer-border-border-default"
+    <main
+      data-theme={theme}
+      className="welcome-page organizer-flex organizer-min-h-screen organizer-w-full organizer-flex-col organizer-items-center organizer-px-4 organizer-py-5 organizer-font-sans organizer-text-text-primary lg:organizer-justify-center lg:organizer-px-10">
+      <div aria-hidden="true" className="welcome-background" />
+
+      <div className="organizer-relative organizer-flex organizer-w-full organizer-max-w-[1240px] organizer-flex-col organizer-items-center">
+        <nav aria-label={t("welcomeTitle")} className="organizer-flex organizer-h-9 organizer-w-full organizer-items-center organizer-justify-center">
+          {iconUrl && (
+            <img
+              src={iconUrl}
+              alt=""
+              width={36}
+              height={36}
+              className="organizer-absolute organizer-left-0 organizer-top-0 organizer-hidden organizer-h-9 organizer-w-9 md:organizer-block"
+            />
+          )}
+          <ol className="organizer-flex organizer-items-center organizer-gap-3 organizer-text-[13px] organizer-font-semibold">
+            {steps.map((item, index) => {
+              const current = item.id === step
+              return (
+                <li key={item.id} className="organizer-flex organizer-items-center organizer-gap-3">
+                  {index > 0 && (
+                    <span aria-hidden="true" className="organizer-h-px organizer-w-8 organizer-bg-[var(--welcome-text)] organizer-opacity-40" />
+                  )}
+                  <button
+                    type="button"
+                    aria-current={current ? "step" : undefined}
+                    onClick={() => setStep(item.id)}
+                    className={`organizer-flex organizer-items-center organizer-gap-2 organizer-rounded-full ${FOCUS} ${
+                      current ? "organizer-text-text-primary" : "organizer-text-[var(--welcome-text)]"
                     }`}>
-                    {index + 1}
-                  </span>
-                  {item.label}
-                </button>
-              </li>
-            )
-          })}
-        </ol>
-      </nav>
+                    <span
+                      aria-hidden="true"
+                      className={`organizer-flex organizer-h-6 organizer-w-6 organizer-items-center organizer-justify-center organizer-rounded-full organizer-border organizer-text-xs ${
+                        current
+                          ? "organizer-border-primary organizer-bg-primary organizer-text-white"
+                          : "organizer-border-current"
+                      }`}>
+                      {index + 1}
+                    </span>
+                    {item.label}
+                  </button>
+                </li>
+              )
+            })}
+          </ol>
+        </nav>
 
-      <header className="organizer-flex organizer-max-w-2xl organizer-flex-col organizer-items-center organizer-gap-2 organizer-text-center">
-        {step === "tour" && iconUrl && (
-          <img src={iconUrl} alt="" width={48} height={48} className="organizer-mb-1 organizer-h-12 organizer-w-12" />
-        )}
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="organizer-text-balance organizer-text-[28px] organizer-font-bold organizer-leading-tight organizer-tracking-tight organizer-outline-none">
-          {step === "tour" ? t("welcomeTitle") : t("welcomePlanTitle")}
-        </h1>
-        <p className="organizer-text-pretty organizer-text-[15px] organizer-leading-relaxed organizer-text-text-secondary">
-          {step === "tour" ? t("welcomeSubtitle") : t("welcomePlanSubtitle")}
-        </p>
-      </header>
+        <header className="organizer-mt-3 organizer-flex organizer-min-h-[126px] organizer-w-full organizer-flex-col organizer-items-center organizer-gap-1 organizer-text-center lg:organizer-h-[68px] lg:organizer-min-h-0">
+          <h1
+            ref={headingRef}
+            tabIndex={-1}
+            className="organizer-text-balance organizer-text-[28px] organizer-font-bold organizer-leading-9 organizer-tracking-tight organizer-outline-none">
+            {step === "tour" ? t("welcomeTitle") : t("welcomePlanTitle")}
+          </h1>
+          <p className="organizer-text-pretty organizer-text-[15px] organizer-leading-6 organizer-text-[var(--welcome-text)]">
+            {step === "tour" ? t("welcomeSubtitle") : t("welcomePlanSubtitle")}
+          </p>
+        </header>
 
-      {step === "tour" ? (
-        <>
-          <ol className="organizer-grid organizer-w-full organizer-max-w-[1120px] organizer-gap-4 sm:organizer-grid-cols-2 lg:organizer-grid-cols-4">
-            {TOUR.map(({ title, body, Picture }) => (
-              <li
-                key={title}
-                className="organizer-flex organizer-flex-col organizer-overflow-hidden organizer-rounded-2xl organizer-border organizer-border-border-default organizer-bg-bg-card">
-                <div
-                  aria-hidden="true"
-                  className="welcome-picture organizer-flex organizer-h-[156px] organizer-items-center organizer-justify-center organizer-px-4">
-                  <Picture t={t} />
-                </div>
-                <div className="organizer-flex organizer-flex-col organizer-gap-1 organizer-p-4">
-                  <h2 className="organizer-text-[15px] organizer-font-semibold">{t(title)}</h2>
-                  <p className="organizer-text-[13px] organizer-leading-relaxed organizer-text-text-secondary">
-                    {t(body)}
+        <section
+          data-welcome-frame
+          className="organizer-mt-4 organizer-w-full organizer-overflow-hidden organizer-rounded-2xl organizer-border organizer-border-border-default organizer-bg-bg-card organizer-shadow-2xl lg:organizer-h-[var(--welcome-frame-height)]">
+          {step === "tour" ? (
+            <div className="organizer-flex organizer-h-full organizer-flex-col lg:organizer-flex-row">
+              <div className="organizer-flex organizer-shrink-0 organizer-flex-col organizer-gap-1 organizer-p-2 lg:organizer-w-[298px]">
+                {FEATURES.map(({ id, title, body }) => {
+                  const active = id === feature
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setFeature(id)}
+                      className={`organizer-relative organizer-flex organizer-flex-1 organizer-flex-col organizer-justify-center organizer-gap-0.5 organizer-rounded-xl organizer-px-4 organizer-py-2 organizer-text-left organizer-transition-colors ${FOCUS} ${
+                        active ? "organizer-bg-bg-hover" : "hover:organizer-bg-bg-input"
+                      }`}>
+                      {active && (
+                        <span aria-hidden="true" className="organizer-absolute organizer-inset-y-4 organizer-left-0 organizer-w-1 organizer-rounded-full organizer-bg-primary" />
+                      )}
+                      <span className="organizer-text-[15px] organizer-font-semibold organizer-leading-6">
+                        {t(title)}
+                      </span>
+                      <span className="organizer-text-[13px] organizer-leading-[18px] organizer-text-[var(--welcome-text)]">
+                        {t(body)}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+              <div className="organizer-relative organizer-h-[var(--welcome-frame-height)] organizer-min-w-0 organizer-shrink-0 organizer-overflow-hidden lg:organizer-flex-1 organizer-border-t organizer-border-border-default lg:organizer-h-full lg:organizer-border-l lg:organizer-border-t-0">
+                <WelcomePreview feature={feature} language={language} />
+              </div>
+            </div>
+          ) : (
+            <div className="organizer-flex organizer-h-full organizer-flex-col md:organizer-flex-row">
+              <div className={PLAN}>
+                <div>
+                  <h2 className="organizer-text-lg organizer-font-semibold">{t("free")}</h2>
+                  <p className="organizer-mt-1 organizer-text-4xl organizer-font-bold organizer-tabular-nums">$0</p>
+                  <p className="organizer-mt-1 organizer-text-sm organizer-text-[var(--welcome-text)]">
+                    {t("welcomeTrialLater")}
                   </p>
                 </div>
-              </li>
-            ))}
-          </ol>
-
-          <p className="organizer-flex organizer-max-w-2xl organizer-items-center organizer-gap-3 organizer-text-sm organizer-text-text-secondary">
-            <span
-              aria-hidden="true"
-              className="organizer-flex organizer-h-9 organizer-w-9 organizer-shrink-0 organizer-items-center organizer-justify-center organizer-rounded-full organizer-border-2 organizer-border-primary organizer-text-text-primary">
-              <PanelRight size={16} />
-            </span>
-            {t("welcomeWhereToFind")}
-          </p>
-
-          <footer className="organizer-flex organizer-flex-col organizer-items-center organizer-gap-3">
-            <button type="button" className={PRIMARY_BUTTON} onClick={() => setStep("plan")}>
-              {t("welcomeContinue")}
-            </button>
-            <a href={WEBSITE_URL} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
-              {t("welcomeWatchDemo")}
-            </a>
-          </footer>
-        </>
-      ) : (
-        <>
-          <section className="organizer-grid organizer-w-full organizer-max-w-[800px] organizer-gap-4 md:organizer-grid-cols-2">
-            <div className="organizer-flex organizer-flex-col organizer-gap-4 organizer-rounded-2xl organizer-border organizer-border-border-default organizer-bg-bg-card organizer-p-6">
-              <div>
-                <h2 className="organizer-text-lg organizer-font-semibold">{t("free")}</h2>
-                <p className="organizer-text-2xl organizer-font-bold organizer-tabular-nums">$0</p>
+                <ul className="organizer-flex organizer-flex-col organizer-gap-3 md:organizer-min-h-[156px]">
+                  <Benefit>
+                    {t("welcomeFreeLimits", {
+                      folders: NOT_LOGGED_IN_LIMITS.maxFolders,
+                      bookmarks: NOT_LOGGED_IN_LIMITS.maxBookmarks
+                    })}
+                  </Benefit>
+                  <Benefit>
+                    {t("welcomeFreeSignIn", {
+                      folders: FREE_TIER_LIMITS.maxFolders,
+                      bookmarks: FREE_TIER_LIMITS.maxBookmarks
+                    })}
+                  </Benefit>
+                  <Benefit>{t("welcomeFreePrompts", { count: FREE_TIER_LIMITS.maxPrompts })}</Benefit>
+                </ul>
               </div>
-              <ul className="organizer-flex organizer-flex-1 organizer-flex-col organizer-gap-2.5">
-                <Benefit>
-                  {t("welcomeFreeLimits", {
-                    folders: NOT_LOGGED_IN_LIMITS.maxFolders,
-                    bookmarks: NOT_LOGGED_IN_LIMITS.maxBookmarks
-                  })}
-                </Benefit>
-                <Benefit>
-                  {t("welcomeFreeSignIn", {
-                    folders: FREE_TIER_LIMITS.maxFolders,
-                    bookmarks: FREE_TIER_LIMITS.maxBookmarks
-                  })}
-                </Benefit>
-                <Benefit>{t("welcomeFreePrompts", { count: FREE_TIER_LIMITS.maxPrompts })}</Benefit>
-              </ul>
-              <a href={GEMINI_URL} className={SECONDARY_BUTTON}>
-                {t("welcomeContinueFree")}
-              </a>
-              <p className="organizer-text-center organizer-text-xs organizer-text-text-muted">
-                {t("welcomeTrialLater")}
-              </p>
-            </div>
 
-            <div className="organizer-flex organizer-flex-col organizer-gap-4 organizer-rounded-2xl organizer-border-2 organizer-border-primary organizer-bg-bg-card organizer-p-[23px]">
-              <div>
-                <h2 className="organizer-text-lg organizer-font-semibold">{t("paywallTitle")}</h2>
-                <p className="organizer-text-2xl organizer-font-bold organizer-tabular-nums">
-                  {priceOf("lifetime")}
-                  <span className="organizer-ml-2 organizer-text-[13px] organizer-font-normal organizer-text-text-secondary">
+              <div
+                className={`${PLAN} organizer-border-t organizer-border-border-default md:organizer-border-l md:organizer-border-t-0`}
+                style={{ background: "color-mix(in srgb, var(--color-primary) 9%, transparent)" }}>
+                <div>
+                  <h2 className="organizer-text-lg organizer-font-semibold">{t("paywallTitle")}</h2>
+                  <p className="organizer-mt-1 organizer-text-4xl organizer-font-bold organizer-tabular-nums">
+                    {priceOf("lifetime")}
+                  </p>
+                  <p className="organizer-mt-1 organizer-text-sm organizer-text-[var(--welcome-text)]">
                     {t("welcomeProPrice", { price: priceOf("monthly") })}
-                  </span>
-                </p>
+                  </p>
+                </div>
+                <ul className="organizer-flex organizer-flex-col organizer-gap-3 md:organizer-min-h-[156px]">
+                  <Benefit>{t("benefitUnlimitedFolders")}</Benefit>
+                  <Benefit>{t("benefitUnlimitedBookmarks")}</Benefit>
+                  <Benefit>{t("welcomeProPrompts")}</Benefit>
+                  <Benefit>{t("featureBulkActions")}</Benefit>
+                </ul>
               </div>
-              <ul className="organizer-flex organizer-flex-1 organizer-flex-col organizer-gap-2.5">
-                <Benefit>{t("benefitUnlimitedFolders")}</Benefit>
-                <Benefit>{t("benefitUnlimitedBookmarks")}</Benefit>
-                <Benefit>{t("welcomeProPrompts")}</Benefit>
-                <Benefit>{t("featureBulkActions")}</Benefit>
-              </ul>
-              <button type="button" className={PRIMARY_BUTTON} onClick={() => void startTrial()}>
-                {t("startFreeTrial", { days: TRIAL_DAYS })}
-              </button>
-              <p className="organizer-text-center organizer-text-xs organizer-text-text-muted">
-                {t("trialNoCharge")}
-              </p>
             </div>
-          </section>
+          )}
+        </section>
 
-          <button type="button" className={TEXT_LINK} onClick={() => setStep("tour")}>
-            {t("welcomeBack")}
-          </button>
-        </>
-      )}
+        <footer className="organizer-mt-5 organizer-flex organizer-w-full organizer-flex-col organizer-items-center">
+          <div className="organizer-flex organizer-w-full organizer-flex-col-reverse organizer-items-center organizer-justify-center organizer-gap-3 sm:organizer-flex-row">
+            {step === "tour" ? (
+              <>
+                <a key="demo" href={WEBSITE_URL} target="_blank" rel="noopener noreferrer" className={SECONDARY_BUTTON}>
+                  {t("welcomeVisitWebsite")}
+                </a>
+                <button key="continue" type="button" data-welcome-primary className={PRIMARY_BUTTON} onClick={() => setStep("plan")}>
+                  {t("welcomeContinue")}
+                </button>
+              </>
+            ) : (
+              <>
+                <a key="free" href={GEMINI_URL} className={SECONDARY_BUTTON}>
+                  {t("welcomeContinueFree")}
+                </a>
+                <button key="trial" type="button" data-welcome-primary className={PRIMARY_BUTTON} onClick={() => void startTrial()}>
+                  {t("startFreeTrial", { days: TRIAL_DAYS })}
+                </button>
+              </>
+            )}
+          </div>
+          <div className="organizer-mt-3 organizer-flex organizer-min-h-9 organizer-items-center organizer-justify-center organizer-gap-3 organizer-text-sm organizer-text-[var(--welcome-text)]">
+            {step === "tour" ? (
+              <>
+                <span
+                  aria-hidden="true"
+                  className="organizer-flex organizer-h-9 organizer-w-9 organizer-shrink-0 organizer-items-center organizer-justify-center organizer-rounded-full organizer-border-2 organizer-border-primary organizer-text-text-primary">
+                  <PanelRight size={16} />
+                </span>
+                {t("welcomeWhereToFind")}
+              </>
+            ) : (
+              <>
+                <span>{t("trialNoCharge")}</span>
+                <button
+                  type="button"
+                  className={`organizer-cursor-pointer organizer-rounded organizer-font-semibold organizer-text-text-primary organizer-underline organizer-underline-offset-4 ${FOCUS}`}
+                  onClick={() => setStep("tour")}>
+                  {t("welcomeBack")}
+                </button>
+              </>
+            )}
+          </div>
+        </footer>
+      </div>
     </main>
   )
 }

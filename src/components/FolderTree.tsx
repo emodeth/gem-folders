@@ -21,10 +21,13 @@ interface FolderTreeProps {
 }
 
 const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: FolderTreeProps) => {
-  const { folders: contextFolders, onCreate, onMove } = useFolder();
+  const { folders: contextFolders, initialOpenIds, onCreate, onMove } = useFolder();
   const { t } = useI18n();
   const folders = propFolders ?? contextFolders;
-  const [expandedIds, setExpandedIds] = React.useState<Set<string>>(new Set());
+  const [expandedIds, setExpandedIds] = React.useState<Set<string>>(() => new Set(initialOpenIds));
+  const [initialOpenState] = React.useState(() =>
+    Object.fromEntries((initialOpenIds ?? []).map((id) => [id, true]))
+  );
   const treeRef = React.useRef<TreeApi<Folder> | null>(null);
   const [bulkActive, setBulkActive] = React.useState(false);
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
@@ -239,6 +242,7 @@ const FolderTree = ({ searchTerm, folders: propFolders, dragWidth = 260 }: Folde
         onCreate={handleCreate}
         onMove={handleMove}
         openByDefault={!!searchTerm}
+        initialOpenState={initialOpenState}
         disableDrag={!!searchTerm}
         disableDrop={({ parentNode }) =>
           !!searchTerm || parentNode?.data.type === 'chat'

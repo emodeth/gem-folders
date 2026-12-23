@@ -2,7 +2,7 @@ import { useEffect } from "react"
 
 import { usePageI18n } from "~lib/i18n"
 
-import "./welcome.css"
+import "./whats-new.css"
 
 const WEBSITE_URL = "https://www.gemfolders.com"
 

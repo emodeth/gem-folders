@@ -1,0 +1,39 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Used by the what's new page. */
+:root {
+  --bg-background: #f8f9fb;
+  --bg-surface: #f2f0f0;
+  --bg-surface-hover: #ebebeb;
+  --bg-card: #ffffff;
+  --text-primary: #1f1f1f;
+  --text-secondary: #444746;
+  --text-muted: #5f6368;
+  --border-default: #e3e3e3;
+  --color-primary: #07f;
+  --color-primary-hover: #1883fe;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg-background: #131314;
+    --bg-surface: #1e1f20;
+    --bg-surface-hover: #272727;
+    --bg-card: #1e1f20;
+    --text-primary: #e3e3e3;
+    --text-secondary: #c4c7c5;
+    --text-muted: #8e918f;
+    --border-default: #3c4043;
+    --color-primary: #2f6fdb;
+    --color-primary-hover: #3d7be5;
+  }
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg-background);
+  color: var(--text-primary);
+  -webkit-font-smoothing: antialiased;
+}
