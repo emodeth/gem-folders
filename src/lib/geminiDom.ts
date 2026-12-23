@@ -630,11 +630,12 @@ export const waitForConversationElements = (
 
 // --- Prompt box ------------------------------------------------------------
 //
-// VERIFIED (2026-12, signed-out Gemini, new layout with atomic class names):
-// the prompt input is a contenteditable textbox (with an aria-label) inside the
-// main form. Class names are generated, so never rely on them here.
+// VERIFIED (2026-12): the prompt input is a contenteditable textbox. Signed in
+// (home page and open chat, checked 2026-12-24) it sits in <rich-textarea> with
+// no form around it; signed out it sits inside the main form. Class names are
+// generated, so never rely on them here.
 export const PROMPT_INPUT_SELECTOR =
-  'main form [contenteditable="true"][role="textbox"]'
+  'main rich-textarea [contenteditable="true"][role="textbox"], main form [contenteditable="true"][role="textbox"]'
 
 /** Gemini's prompt box, or null when the page has none (e.g. settings). */
 export const findPromptInput = (

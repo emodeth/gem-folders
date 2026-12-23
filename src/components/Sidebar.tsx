@@ -7,7 +7,7 @@ import {
   User,
   Settings,
   Folders,
-  MessageSquareText,
+  SquareSlash,
 } from "lucide-react";
 
 import FoldersTab from "./FoldersTab";
@@ -37,7 +37,7 @@ const Sidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
   const allTabs: { id: TabType; icon: React.ReactNode; label: string }[] = [
     { id: "folders", icon: <Folders size={16} />, label: t("folders") },
     { id: "bookmarks", icon: <Bookmark size={16} />, label: t("bookmarks") },
-    { id: "prompts", icon: <MessageSquareText size={16} />, label: t("prompts") },
+    { id: "prompts", icon: <SquareSlash size={16} />, label: t("prompts") },
     { id: "account", icon: <User size={16} />, label: t("account") },
     { id: "settings", icon: <Settings size={16} />, label: t("settings") },
   ];

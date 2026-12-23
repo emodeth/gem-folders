@@ -1,4 +1,4 @@
-import { MessageSquareText, Pencil, Plus } from "lucide-react"
+import { Pencil, Plus, SquareSlash } from "lucide-react"
 import React, { useMemo, useState } from "react"
 import toast from "react-hot-toast"
 
@@ -11,6 +11,7 @@ import { insertTextIntoPromptBox } from "~lib/promptInsert"
 import {
   formatPromptShortcut,
   listPromptFolders,
+  promptPreview,
   searchPrompts,
   type SavedPrompt
 } from "~lib/prompts"
@@ -80,7 +81,7 @@ const PromptsTab: React.FC = () => {
     if (prompts.length === 0) {
       return (
         <EmptyState
-          icon={<MessageSquareText size={24} />}
+          icon={<SquareSlash size={24} />}
           title={t("noPrompts")}
           description={t("promptHelp", { shortcut: formatPromptShortcut(isMac()) })}
           action={
@@ -99,7 +100,7 @@ const PromptsTab: React.FC = () => {
     if (filtered.length === 0) {
       return (
         <EmptyState
-          icon={<MessageSquareText size={24} />}
+          icon={<SquareSlash size={24} />}
           title={t("noResults")}
           description={t("tryDifferentSearch")}
         />
@@ -111,22 +112,28 @@ const PromptsTab: React.FC = () => {
         {filtered.map((prompt) => (
           <li
             key={prompt.id}
-            className="organizer-flex organizer-items-center organizer-h-7 organizer-shrink-0 organizer-pr-1 organizer-rounded-md organizer-bg-bg-input hover:organizer-bg-bg-input-focus organizer-transition-all organizer-duration-200">
+            className="organizer-flex organizer-items-center organizer-shrink-0 organizer-pr-1 organizer-rounded-md organizer-bg-bg-input hover:organizer-bg-bg-input-focus organizer-transition-all organizer-duration-200">
             <button
               type="button"
-              title={prompt.text}
               aria-label={`${t("insertPrompt")}: ${prompt.title}`}
               onClick={() => handleInsert(prompt)}
-              className="organizer-flex organizer-h-full organizer-min-w-0 organizer-flex-1 organizer-items-center organizer-gap-2 organizer-pl-2 organizer-text-left organizer-text-text-primary">
-              <MessageSquareText size={14} className="organizer-shrink-0" />
-              <span className="organizer-min-w-0 organizer-flex-1 organizer-truncate organizer-text-sm organizer-font-semibold">
-                {prompt.title}
-              </span>
-              {prompt.folder && !folderFilter && (
-                <span className="organizer-max-w-[90px] organizer-shrink-0 organizer-truncate organizer-text-xs organizer-text-text-muted">
-                  {prompt.folder}
+              className="organizer-flex organizer-min-w-0 organizer-flex-1 organizer-items-center organizer-gap-2.5 organizer-py-1.5 organizer-pl-2 organizer-text-left organizer-text-text-primary">
+              <SquareSlash size={16} className="organizer-shrink-0 organizer-text-primary" />
+              <span className="organizer-min-w-0 organizer-flex-1">
+                <span className="organizer-flex organizer-items-baseline organizer-gap-2">
+                  <span className="organizer-min-w-0 organizer-flex-1 organizer-truncate organizer-text-sm organizer-font-semibold">
+                    {prompt.title}
+                  </span>
+                  {prompt.folder && !folderFilter && (
+                    <span className="organizer-max-w-[90px] organizer-shrink-0 organizer-truncate organizer-text-xs organizer-text-text-muted">
+                      {prompt.folder}
+                    </span>
+                  )}
                 </span>
-              )}
+                <span className="organizer-block organizer-truncate organizer-text-xs organizer-text-text-muted">
+                  {promptPreview(prompt.text)}
+                </span>
+              </span>
             </button>
             <Tooltip text={t("editPrompt")} position="left">
               <button
@@ -191,6 +198,12 @@ const PromptsTab: React.FC = () => {
       )}
 
       {renderContent()}
+
+      {prompts.length > 0 && (
+        <p className="organizer-shrink-0 organizer-pt-3 organizer-text-center organizer-text-xs organizer-text-text-muted">
+          {t("promptUseHint", { shortcut: formatPromptShortcut(isMac()) })}
+        </p>
+      )}
     </div>
   )
 }

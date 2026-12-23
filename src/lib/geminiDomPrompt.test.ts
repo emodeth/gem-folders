@@ -39,6 +39,22 @@ describe("prompt box anchor", () => {
     expect(isInsidePromptInput(box?.querySelector("p") ?? null)).toBe(true)
   })
 
+  it("finds the signed-in prompt box, which has no form around it", () => {
+    document.body.innerHTML = `
+      <main>
+        <div contenteditable="true"></div>
+        <input-area-v2><fieldset role="none"><rich-textarea enterkeyhint="send">
+          <div id="box" contenteditable="true" role="textbox" aria-multiline="true"><p><br></p></div>
+        </rich-textarea></fieldset></input-area-v2>
+      </main>
+    `
+    const box = document.getElementById("box")
+    expect(findPromptInput()).toBe(box)
+    expect(isInsidePromptInput(box?.querySelector("p") ?? null)).toBe(true)
+    setPath("/app")
+    expect(probePromptBoxAnchor()).toBeNull()
+  })
+
   it("ignores editable areas outside the main form", () => {
     document.body.innerHTML = `
       <div contenteditable="true" role="textbox"></div>

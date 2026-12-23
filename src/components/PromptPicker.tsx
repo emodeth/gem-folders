@@ -1,4 +1,4 @@
-import { MessageSquareText } from "lucide-react"
+import { SquareSlash } from "lucide-react"
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 
 import { usePrompts } from "~context/PromptContext"
@@ -203,7 +203,7 @@ const PromptPicker: React.FC = () => {
         style={{ ...panelPosition(state.rect), maxHeight: PANEL_MAX_HEIGHT }}
         onKeyDown={handleKeyDown}>
         <div className="organizer-flex organizer-items-center organizer-gap-2 organizer-border-b organizer-border-border-default organizer-px-3 organizer-py-2">
-          <MessageSquareText size={16} className="organizer-shrink-0 organizer-text-text-secondary" />
+          <SquareSlash size={16} className="organizer-shrink-0 organizer-text-text-secondary" />
           <input
             ref={searchRef}
             value={query}

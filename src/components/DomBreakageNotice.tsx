@@ -13,7 +13,10 @@ const DomBreakageNotice = () => {
   const { t } = useI18n()
 
   useEffect(() => {
-    const handleBreakage = async () => {
+    const handleBreakage = async (event: Event) => {
+      // Inserting a prompt shows its own error, so a missing prompt box is only
+      // reported to analytics and doesn't alarm people who don't use prompts.
+      if ((event as CustomEvent).detail?.component === "prompt_box") return
       if (!(await claimDomBreakageNotice())) return
 
       toast(
