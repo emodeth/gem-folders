@@ -1,5 +1,24 @@
-/* Layout for the welcome page. Colours come from style.css, the same tokens
-   the sidebar uses, so the product preview matches the real UI. */
+/* Layout for the welcome page. Card colours come from style.css, the same
+   tokens the paywall uses. The page itself follows gemfolders.com. */
+/* Inter, SIL Open Font License 1.1. See assets/inter-LICENSE.txt. */
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../assets/inter-latin-ext.woff2") format("woff2");
+  unicode-range: U+100-2BA, U+2BD-2C5, U+2C7-2CC, U+2CE-2D7, U+2DD-2FF, U+304,
+    U+308, U+329, U+1E00-1E9F, U+1EF2-1EFF, U+20A0-20AB, U+20AD-20C4, U+2113;
+}
+
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("../../assets/inter-latin.woff2") format("woff2");
+  unicode-range: U+0-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC,
+    U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
 /* Chrome gives extension pages a 75% body font size; Gemini has the default. */
 body {
   margin: 0;
@@ -7,58 +26,18 @@ body {
 }
 
 .welcome-page {
-  --welcome-frame-height: clamp(420px, calc(100vh - 320px), 560px);
-  --mock-page: #0e0e0e;
-  --mock-nav: #1f1f1f;
-  --mock-prompt-box: #1f1f1f;
+  --welcome-page: #0e0e0e;
   --welcome-text: #c4c7c5;
-  background-color: #081224;
+  background-color: var(--welcome-page);
+  font-family: Inter, system-ui, sans-serif;
 }
 
 .welcome-page[data-theme="light"] {
-  --mock-page: #ffffff;
-  --mock-nav: #f0f4f9;
-  --mock-prompt-box: #ffffff;
-  --welcome-text: #3c4043;
-  background-color: #cbdff7;
+  --welcome-page: #f5f5f5;
+  --welcome-text: #444746;
 }
 
-.welcome-background {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  background: url("../../assets/welcome-bg-dark.webp") center / cover no-repeat;
-}
-
-[data-theme="light"] .welcome-background {
-  background-image: url("../../assets/welcome-bg-light.webp");
-}
-
-/* The preview keeps the real sizes (340px sidebar). When there is less room,
-   each feature slides its own part of the window into view. */
-.welcome-mock {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: max(100%, 940px);
-  left: min(0px, max(var(--mock-offset), calc(100% - 940px)));
-}
-
-@media (max-width: 1023px) {
-  html {
-    scrollbar-gutter: stable;
-  }
-
-  .welcome-page {
-    --welcome-frame-height: 448px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .welcome-page *,
-  .welcome-page *::before,
-  .welcome-page *::after {
-    animation-duration: 0.01ms !important;
-    transition-duration: 0.01ms !important;
-  }
+.welcome-page button,
+.welcome-page input {
+  font-family: inherit;
 }
