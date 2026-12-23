@@ -16,7 +16,7 @@ interface ModalStore {
   isOpen: boolean;
 }
 
-const ModalContext = createContext<ModalContextType | undefined>(undefined);
+export const ModalContext = createContext<ModalContextType | undefined>(undefined);
 
 export const ModalProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [store, setStore] = useState<ModalStore>({

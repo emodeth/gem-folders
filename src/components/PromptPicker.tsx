@@ -50,13 +50,121 @@ const panelPosition = (rect: DOMRect | null): React.CSSProperties => {
   return { left, width, top: rect.bottom + PANEL_GAP }
 }
 
-const PromptPicker: React.FC = () => {
+interface PromptPickerPanelProps {
+  prompts: SavedPrompt[]
+  results: SavedPrompt[]
+  query: string
+  selected: number
+  style: React.CSSProperties
+  searchRef?: React.Ref<HTMLInputElement>
+  listRef?: React.Ref<HTMLUListElement>
+  onKeyDown?: (event: React.KeyboardEvent) => void
+  onQueryChange: (value: string) => void
+  onSelect: (index: number) => void
+  onInsert: (prompt: SavedPrompt) => void
+  onManage: () => void
+}
+
+/** The picker itself; PromptPicker decides when and where it opens. */
+export const PromptPickerPanel: React.FC<PromptPickerPanelProps> = ({
+  prompts,
+  results,
+  query,
+  selected,
+  style,
+  searchRef,
+  listRef,
+  onKeyDown,
+  onQueryChange,
+  onSelect,
+  onInsert,
+  onManage
+}) => {
   const { t } = useI18n()
+  const listboxId = "gemfolders-prompt-picker-list"
+
+  return (
+    <div
+      role="dialog"
+      aria-label={t("prompts")}
+      className="organizer-fixed organizer-flex organizer-flex-col organizer-overflow-hidden organizer-rounded-xl organizer-border organizer-border-border-default organizer-bg-bg-surface organizer-text-text-primary organizer-shadow-2xl"
+      style={style}
+      onKeyDown={onKeyDown}>
+      <div className="organizer-flex organizer-items-center organizer-gap-2 organizer-border-b organizer-border-border-default organizer-px-3 organizer-py-2">
+        <SquareSlash size={16} className="organizer-shrink-0 organizer-text-text-secondary" />
+        <input
+          ref={searchRef}
+          value={query}
+          onChange={(e) => onQueryChange(e.target.value)}
+          placeholder={t("searchPrompts")}
+          role="combobox"
+          aria-expanded="true"
+          aria-controls={listboxId}
+          aria-activedescendant={results[selected] ? `gf-prompt-${results[selected].id}` : undefined}
+          className="organizer-w-full organizer-bg-transparent organizer-text-sm organizer-outline-none placeholder:organizer-text-text-placeholder"
+        />
+      </div>
+
+      {results.length === 0 ? (
+        <div className="organizer-px-4 organizer-py-6 organizer-text-center organizer-text-sm organizer-text-text-secondary">
+          {prompts.length === 0 ? t("noPrompts") : t("noResults")}
+        </div>
+      ) : (
+        <ul
+          ref={listRef}
+          id={listboxId}
+          role="listbox"
+          className="organizer-flex-1 organizer-overflow-y-auto organizer-py-1">
+          {results.map((prompt, index) => (
+            <li
+              key={prompt.id}
+              id={`gf-prompt-${prompt.id}`}
+              role="option"
+              aria-selected={index === selected}
+              onMouseEnter={() => onSelect(index)}
+              onMouseDown={(event) => {
+                event.preventDefault()
+                onInsert(prompt)
+              }}
+              className={`organizer-cursor-pointer organizer-px-3 organizer-py-2 ${
+                index === selected ? "organizer-bg-bg-surface-hover" : ""
+              }`}>
+              <div className="organizer-flex organizer-items-center organizer-gap-2">
+                <span className="organizer-truncate organizer-text-sm organizer-font-medium">
+                  {prompt.title}
+                </span>
+                {prompt.folder && (
+                  <span className="organizer-shrink-0 organizer-rounded-full organizer-bg-bg-card organizer-px-2 organizer-text-[11px] organizer-text-text-secondary">
+                    {prompt.folder}
+                  </span>
+                )}
+              </div>
+              <p className="organizer-truncate organizer-text-xs organizer-text-text-muted">
+                {promptPreview(prompt.text)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <div className="organizer-flex organizer-items-center organizer-justify-between organizer-border-t organizer-border-border-default organizer-px-3 organizer-py-1.5 organizer-text-[11px] organizer-text-text-muted">
+        <span>{t("promptPickerHint")}</span>
+        <button
+          type="button"
+          onClick={onManage}
+          className="organizer-text-text-secondary hover:organizer-text-text-primary">
+          {t("managePrompts")}
+        </button>
+      </div>
+    </div>
+  )
+}
+
+const PromptPicker: React.FC = () => {
   const { prompts } = usePrompts()
   const [state, setState] = useState<PickerState | null>(null)
   const [query, setQuery] = useState("")
   const [selected, setSelected] = useState(0)
-  const panelRef = useRef<HTMLDivElement>(null)
   const searchRef = useRef<HTMLInputElement>(null)
   const listRef = useRef<HTMLUListElement>(null)
   const isOpen = state !== null
@@ -126,21 +234,6 @@ const PromptPicker: React.FC = () => {
     return () => document.removeEventListener("keydown", handleKeyDown, true)
   }, [open])
 
-  // Keep the page's own shortcuts from reacting while the picker is focused.
-  useEffect(() => {
-    const panel = panelRef.current
-    if (!panel) return
-    const stop = (event: Event) => event.stopPropagation()
-    panel.addEventListener("keydown", stop)
-    panel.addEventListener("keyup", stop)
-    panel.addEventListener("keypress", stop)
-    return () => {
-      panel.removeEventListener("keydown", stop)
-      panel.removeEventListener("keyup", stop)
-      panel.removeEventListener("keypress", stop)
-    }
-  }, [isOpen])
-
   useEffect(() => {
     if (isOpen) searchRef.current?.focus()
   }, [isOpen])
@@ -186,92 +279,37 @@ const PromptPicker: React.FC = () => {
     )
   }
 
-  const listboxId = "gemfolders-prompt-picker-list"
+  // Keep the page's own shortcuts from reacting while the picker is focused.
+  // This has to be React's handler: a native listener on the panel would stop
+  // the keys before React sees them, and arrows, Enter and Esc would be dead.
+  const keepFromPage = (event: React.KeyboardEvent) => event.stopPropagation()
 
   return (
     <div
       className="organizer-fixed organizer-inset-0"
       style={{ zIndex: 2147483600 }}
+      onKeyDown={keepFromPage}
+      onKeyUp={keepFromPage}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) close()
       }}>
-      <div
-        ref={panelRef}
-        role="dialog"
-        aria-label={t("prompts")}
-        className="organizer-fixed organizer-flex organizer-flex-col organizer-overflow-hidden organizer-rounded-xl organizer-border organizer-border-border-default organizer-bg-bg-surface organizer-text-text-primary organizer-shadow-2xl"
+      <PromptPickerPanel
+        prompts={prompts}
+        results={results}
+        query={query}
+        selected={selected}
         style={{ ...panelPosition(state.rect), maxHeight: PANEL_MAX_HEIGHT }}
-        onKeyDown={handleKeyDown}>
-        <div className="organizer-flex organizer-items-center organizer-gap-2 organizer-border-b organizer-border-border-default organizer-px-3 organizer-py-2">
-          <SquareSlash size={16} className="organizer-shrink-0 organizer-text-text-secondary" />
-          <input
-            ref={searchRef}
-            value={query}
-            onChange={(e) => {
-              setQuery(e.target.value)
-              setSelected(0)
-            }}
-            placeholder={t("searchPrompts")}
-            role="combobox"
-            aria-expanded="true"
-            aria-controls={listboxId}
-            aria-activedescendant={results[selected] ? `gf-prompt-${results[selected].id}` : undefined}
-            className="organizer-w-full organizer-bg-transparent organizer-text-sm organizer-outline-none placeholder:organizer-text-text-placeholder"
-          />
-        </div>
-
-        {results.length === 0 ? (
-          <div className="organizer-px-4 organizer-py-6 organizer-text-center organizer-text-sm organizer-text-text-secondary">
-            {prompts.length === 0 ? t("noPrompts") : t("noResults")}
-          </div>
-        ) : (
-          <ul
-            ref={listRef}
-            id={listboxId}
-            role="listbox"
-            className="organizer-flex-1 organizer-overflow-y-auto organizer-py-1">
-            {results.map((prompt, index) => (
-              <li
-                key={prompt.id}
-                id={`gf-prompt-${prompt.id}`}
-                role="option"
-                aria-selected={index === selected}
-                onMouseEnter={() => setSelected(index)}
-                onMouseDown={(event) => {
-                  event.preventDefault()
-                  insert(prompt)
-                }}
-                className={`organizer-cursor-pointer organizer-px-3 organizer-py-2 ${
-                  index === selected ? "organizer-bg-bg-surface-hover" : ""
-                }`}>
-                <div className="organizer-flex organizer-items-center organizer-gap-2">
-                  <span className="organizer-truncate organizer-text-sm organizer-font-medium">
-                    {prompt.title}
-                  </span>
-                  {prompt.folder && (
-                    <span className="organizer-shrink-0 organizer-rounded-full organizer-bg-bg-card organizer-px-2 organizer-text-[11px] organizer-text-text-secondary">
-                      {prompt.folder}
-                    </span>
-                  )}
-                </div>
-                <p className="organizer-truncate organizer-text-xs organizer-text-text-muted">
-                  {promptPreview(prompt.text)}
-                </p>
-              </li>
-            ))}
-          </ul>
-        )}
-
-        <div className="organizer-flex organizer-items-center organizer-justify-between organizer-border-t organizer-border-border-default organizer-px-3 organizer-py-1.5 organizer-text-[11px] organizer-text-text-muted">
-          <span>{t("promptPickerHint")}</span>
-          <button
-            type="button"
-            onClick={openManager}
-            className="organizer-text-text-secondary hover:organizer-text-text-primary">
-            {t("managePrompts")}
-          </button>
-        </div>
-      </div>
+        searchRef={searchRef}
+        listRef={listRef}
+        onKeyDown={handleKeyDown}
+        onQueryChange={(value) => {
+          setQuery(value)
+          setSelected(0)
+        }}
+        onSelect={setSelected}
+        onInsert={insert}
+        onManage={openManager}
+      />
     </div>
   )
 }

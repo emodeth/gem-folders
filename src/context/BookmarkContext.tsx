@@ -24,7 +24,7 @@ interface BookmarkContextType {
   toggleBookmark: (chat: { id: string; title: string; url: string }, options?: TierLimitOptions) => Promise<void>
 }
 
-const BookmarkContext = createContext<BookmarkContextType | undefined>(undefined)
+export const BookmarkContext = createContext<BookmarkContextType | undefined>(undefined)
 
 export const BookmarkProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [bookmarks, setBookmarks] = useState<BookmarkedChat[]>([])

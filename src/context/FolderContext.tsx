@@ -19,6 +19,8 @@ interface ContextMenuState {
 
 interface FolderContextType {
   folders: Folder[]
+  /** Folders shown expanded when a tree first renders. */
+  initialOpenIds?: string[]
   setFolders: (folders: Folder[]) => void
   onCreate: (props: { parentId: string | null; index: number; type: "folder" | "chat"; name?: string }) => Promise<{ id: string } | null>
   onMove: (props: { dragIds: string[]; parentId: string | null; index: number }) => Promise<void>
@@ -50,7 +52,7 @@ const initialContextMenuState: ContextMenuState = {
   itemCount: 0,
 }
 
-const FolderContext = createContext<FolderContextType | undefined>(undefined)
+export const FolderContext = createContext<FolderContextType | undefined>(undefined)
 
 export const FolderProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [folders, setFolders] = useState<Folder[]>([])

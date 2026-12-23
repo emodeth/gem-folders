@@ -1,47 +1,64 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* Shared by the standalone extension pages (welcome, what's new). */
-:root {
-  --bg-background: #f8f9fb;
-  --bg-surface: #f2f0f0;
-  --bg-surface-hover: #ebebeb;
-  --bg-card: #ffffff;
-  --text-primary: #1f1f1f;
-  --text-secondary: #444746;
-  --text-muted: #5f6368;
-  --border-default: #e3e3e3;
-  --color-primary: #07f;
-  --color-primary-hover: #1883fe;
-  --media-from: #e8f0fe;
-  --media-to: #f3e8fd;
+/* Layout for the welcome page. Colours come from style.css, the same tokens
+   the sidebar uses, so the product preview matches the real UI. */
+/* Chrome gives extension pages a 75% body font size; Gemini has the default. */
+body {
+  margin: 0;
+  font-size: 16px;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg-background: #131314;
-    --bg-surface: #1e1f20;
-    --bg-surface-hover: #272727;
-    --bg-card: #1e1f20;
-    --text-primary: #e3e3e3;
-    --text-secondary: #c4c7c5;
-    --text-muted: #8e918f;
-    --border-default: #3c4043;
-    --color-primary: #2f6fdb;
-    --color-primary-hover: #3d7be5;
-    --media-from: #1b2a4a;
-    --media-to: #2a1f3d;
+.welcome-page {
+  --welcome-frame-height: clamp(420px, calc(100vh - 320px), 560px);
+  --mock-page: #0e0e0e;
+  --mock-nav: #1f1f1f;
+  --mock-prompt-box: #1f1f1f;
+  --welcome-text: #c4c7c5;
+  background-color: #081224;
+}
+
+.welcome-page[data-theme="light"] {
+  --mock-page: #ffffff;
+  --mock-nav: #f0f4f9;
+  --mock-prompt-box: #ffffff;
+  --welcome-text: #3c4043;
+  background-color: #cbdff7;
+}
+
+.welcome-background {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  background: url("../../assets/welcome-bg-dark.webp") center / cover no-repeat;
+}
+
+[data-theme="light"] .welcome-background {
+  background-image: url("../../assets/welcome-bg-light.webp");
+}
+
+/* The preview keeps the real sizes (340px sidebar). When there is less room,
+   each feature slides its own part of the window into view. */
+.welcome-mock {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: max(100%, 940px);
+  left: min(0px, max(var(--mock-offset), calc(100% - 940px)));
+}
+
+@media (max-width: 1023px) {
+  html {
+    scrollbar-gutter: stable;
+  }
+
+  .welcome-page {
+    --welcome-frame-height: 448px;
   }
 }
 
-body {
-  margin: 0;
-  background-color: var(--bg-background);
-  color: var(--text-primary);
-  -webkit-font-smoothing: antialiased;
-}
-
-.welcome-picture {
-  background: linear-gradient(135deg, var(--media-from), var(--media-to));
+@media (prefers-reduced-motion: reduce) {
+  .welcome-page *,
+  .welcome-page *::before,
+  .welcome-page *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

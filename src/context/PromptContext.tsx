@@ -38,7 +38,7 @@ interface PromptContextType {
   deletePrompt: (id: string) => Promise<void>
 }
 
-const PromptContext = createContext<PromptContextType | undefined>(undefined)
+export const PromptContext = createContext<PromptContextType | undefined>(undefined)
 
 export const PromptProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const [prompts, setPrompts] = useState<SavedPrompt[]>([])
