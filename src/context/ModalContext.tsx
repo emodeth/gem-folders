@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useState, useCallback, type ReactNode } from 'react';
 
-export type ModalType = 'createFolder' | 'renameFolder' | 'deleteFolder' | 'colorPicker' | 'addChat' | 'renameFolderModal' | 'addSubfolder' | 'renameChatModal' | 'deleteChatModal' | 'moveChatModal' | 'addToFolder' | 'paywall' | 'signInPaywall' | 'onboarding';
+export type ModalType = 'createFolder' | 'renameFolder' | 'deleteFolder' | 'colorPicker' | 'addChat' | 'renameFolderModal' | 'addSubfolder' | 'renameChatModal' | 'deleteChatModal' | 'moveChatModal' | 'addToFolder' | 'paywall' | 'signInPaywall' | 'onboarding' | 'prompt';
 
 interface ModalContextType {
   type: ModalType;

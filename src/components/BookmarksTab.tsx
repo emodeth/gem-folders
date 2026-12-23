@@ -39,7 +39,7 @@ const BookmarksTab: React.FC = () => {
     }
 
     return hasSearchResults ? (
-      <div className="organizer-flex organizer-flex-col organizer-gap-1 organizer-overflow-y-auto organizer-flex-1">
+      <div className="organizer-flex organizer-flex-col organizer-gap-1 organizer-overflow-y-auto organizer-overflow-x-hidden organizer-flex-1">
         {filteredBookmarks.map((bookmark) => (
           <BookmarkItem
             key={bookmark.id}

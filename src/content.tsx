@@ -31,6 +31,7 @@ import Sidebar from "./components/Sidebar"
 import ModalManager from "./components/ModalManager"
 import { TrialEndedNotifier } from "./components/TrialReminders"
 import OnboardingTrigger from "./components/OnboardingTrigger"
+import TrialRequestTrigger from "./components/TrialRequestTrigger"
 import SidebarButtonContainer from "./components/SidebarButtonContainer"
 import PromptPicker from "./components/PromptPicker"
 
@@ -168,6 +169,7 @@ const PlasmoOverlay = () => {
                       <PromptProvider>
                       <TierLimitsProvider>
                         <OnboardingTrigger />
+                        <TrialRequestTrigger />
                         <TrialEndedNotifier />
                         <SidebarButtonContainer onClick={toggleSidebar} />
                         <Sidebar isOpen={isSidebarOpen} onClose={closeSidebar} />

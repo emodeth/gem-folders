@@ -23,7 +23,7 @@ export const Switch: React.FC<SwitchProps> = ({
       disabled={disabled}
       onClick={() => onCheckedChange(!checked)}
       className={cn(
-        "organizer-relative organizer-inline-flex organizer-h-5 organizer-w-9 organizer-items-center organizer-rounded-full organizer-transition-colors focus-visible:organizer-outline-none focus-visible:organizer-ring-2 focus-visible:organizer-ring-ring focus-visible:organizer-ring-offset-2 focus-visible:organizer-ring-offset-background disabled:organizer-cursor-not-allowed disabled:organizer-opacity-50",
+        "organizer-relative organizer-inline-flex organizer-shrink-0 organizer-h-5 organizer-w-9 organizer-items-center organizer-rounded-full organizer-transition-colors focus-visible:organizer-outline-none focus-visible:organizer-ring-2 focus-visible:organizer-ring-ring focus-visible:organizer-ring-offset-2 focus-visible:organizer-ring-offset-background disabled:organizer-cursor-not-allowed disabled:organizer-opacity-50",
         checked
           ? "organizer-bg-primary hover:organizer-bg-primary-hover"
           : "organizer-bg-[var(--bg-switch-off)]",

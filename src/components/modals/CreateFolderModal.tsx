@@ -9,13 +9,12 @@ import { useTierLimits } from "../../context/TierLimitsContext"
 import { Button } from "../ui/Button"
 import { Input } from "../ui/Input"
 import { useI18n } from "~lib/i18n"
-import { POPOVER_SURFACE } from "./ModalShell"
+import AnchoredPopover from "./AnchoredPopover"
 
 const CreateFolderModal: React.FC = () => {
   const { onClose, data } = useModal()
   const [folderName, setFolderName] = useState("")
   const { t } = useI18n()
-  const rect = data?.anchorRect
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -55,55 +54,8 @@ const CreateFolderModal: React.FC = () => {
     onClose()
   }
 
-  const placement = data?.placement
-
-  const getModalStyle = (): React.CSSProperties => {
-    if (!rect) return {}
-
-    if (placement === "right-start") {
-      return {
-        position: "absolute",
-        top: rect.top - 8,
-        left: rect.right + 12,
-        margin: 0
-      }
-    }
-
-    return {
-      position: "absolute",
-      top: rect.bottom + 12,
-      left: rect.right - 215,
-      margin: 0
-    }
-  }
-
-  const style = getModalStyle()
-
   return (
-    <div
-      style={style}
-      onClick={(e) => e.stopPropagation()}
-      className={`organizer-w-[215px] organizer-p-3 organizer-relative modal-animate-fade ${POPOVER_SURFACE}`}>
-      {rect && (
-        <div
-          className={`organizer-absolute organizer-w-2.5 organizer-h-2.5 organizer-bg-bg-popover organizer-border-border-subtle organizer-transform organizer-rotate-45 ${
-            placement === "right-start"
-              ? "organizer-border-b organizer-border-l"
-              : "organizer-border-l organizer-border-t"
-          }`}
-          style={
-            placement === "right-start"
-              ? {
-                  top: `${8 + rect.height / 2 - 5}px`,
-                  left: "-6px"
-                }
-              : {
-                  top: "-6px",
-                  right: rect.width / 2 - 6
-                }
-          }
-        />
-      )}
+    <AnchoredPopover width={215}>
       <h3 className="organizer-text-text-primary organizer-font-medium organizer-mb-2 organizer-text-sm">
         {t("enterFolderName")}
       </h3>
@@ -124,7 +76,7 @@ const CreateFolderModal: React.FC = () => {
           {t("addFolder")}
         </Button>
       </form>
-    </div>
+    </AnchoredPopover>
   )
 }
 

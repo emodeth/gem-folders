@@ -70,7 +70,7 @@ const SettingsTab: React.FC = () => {
               checked={option.checked}
               onCheckedChange={option.onChange}
             />
-            <span className="organizer-flex organizer-flex-col">
+            <span className="organizer-flex organizer-min-w-0 organizer-flex-1 organizer-flex-col">
               <span className="organizer-text-sm organizer-font-medium organizer-text-text-primary">
                 {option.label}
               </span>

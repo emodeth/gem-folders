@@ -6,6 +6,7 @@ import { Input } from "./ui/Input";
 import FolderTree from "./FolderTree";
 import Tooltip from "./Tooltip";
 import { useI18n } from "~lib/i18n";
+import { toAnchorRect } from "~lib/utils";
 
 const FoldersTab: React.FC = () => {
   const { onOpen, onClose, isOpen, type } = useModal();
@@ -18,17 +19,7 @@ const FoldersTab: React.FC = () => {
       return;
     }
 
-    const rect = e.currentTarget.getBoundingClientRect();
-    onOpen("createFolder", {
-      anchorRect: {
-        top: rect.top,
-        left: rect.left,
-        bottom: rect.bottom,
-        right: rect.right,
-        width: rect.width,
-        height: rect.height,
-      }
-    });
+    onOpen("createFolder", { anchorRect: toAnchorRect(e.currentTarget) });
   };
 
   return (
