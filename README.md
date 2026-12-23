@@ -23,6 +23,9 @@
     <img src="https://img.shields.io/chrome-web-store/rating/dnlonnjaceadodcffgillnlkgfoaclfi?style=flat-square&label=Rating" alt="Chrome Web Store Rating" />
   </a>
   <a href="https://chromewebstore.google.com/detail/gemini-folders-bookmarks/dnlonnjaceadodcffgillnlkgfoaclfi">
+    <img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fwww.gemfolders.com%2Fapi%2Fbadge%2Fusers&style=flat-square&label=Users" alt="Chrome Web Store Users" />
+  </a>
+  <a href="https://chromewebstore.google.com/detail/gemini-folders-bookmarks/dnlonnjaceadodcffgillnlkgfoaclfi">
     <img src="https://img.shields.io/chrome-web-store/v/dnlonnjaceadodcffgillnlkgfoaclfi?style=flat-square&label=Version" alt="Chrome Web Store Version" />
   </a>
   <img src="https://img.shields.io/badge/license-MIT-green?style=flat-square" alt="License" />
