@@ -6,7 +6,8 @@ import {
   FolderPlus,
   MessageSquareText,
   PanelRight,
-  Search
+  Search,
+  SquareSlash
 } from "lucide-react"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 
@@ -110,11 +111,11 @@ const PromptsPicture = ({ t }: { t: T }) => (
   <div className="organizer-flex organizer-w-full organizer-max-w-[260px] organizer-flex-col organizer-gap-1.5">
     <div className={`${PANEL} !organizer-p-1`}>
       <div className={`${ROW} organizer-bg-bg-surface-hover`}>
-        <MessageSquareText size={14} className="organizer-shrink-0 organizer-text-primary" />
+        <SquareSlash size={14} className="organizer-shrink-0 organizer-text-primary" />
         <Label>{t("welcomeDemoPrompt1")}</Label>
       </div>
       <div className={ROW}>
-        <MessageSquareText size={14} className="organizer-shrink-0 organizer-text-text-muted" />
+        <SquareSlash size={14} className="organizer-shrink-0 organizer-text-text-muted" />
         <Label>{t("welcomeDemoPrompt2")}</Label>
       </div>
     </div>
