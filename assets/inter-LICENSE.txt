@@ -1,0 +1,5 @@
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+The font files inter-latin.woff2 and inter-latin-ext.woff2 are licensed under
+the SIL Open Font License, Version 1.1. The full license text is available at
+https://openfontlicense.org

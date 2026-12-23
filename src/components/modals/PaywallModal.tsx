@@ -13,39 +13,25 @@ import { countChatsInFolders } from "../../lib/analyticsUsage"
 import {
   ACTIVE_DISCOUNT_CODE,
   PAYWALL_PRIMARY_PLAN,
-  PRO_UPCOMING_FEATURES,
-  type ProFeatureId
+  PRO_UPCOMING_FEATURES
 } from "../../lib/featureFlags"
 import { useI18n, type TranslationKey } from "../../lib/i18n"
 import { selectPaywallHeadline, TRIAL_DAYS } from "../../lib/paywall"
 import { usePaywallTracking } from "../../lib/usePaywallTracking"
-import { CheckDot, highlightPro, primaryTint } from "./paywallUi"
+import { highlightPro } from "./paywallUi"
+import {
+  buyPlanLabel,
+  findPlan,
+  PlanOptions,
+  ProBenefits,
+  type PlanId
+} from "./PlanOptions"
 import {
   buildCheckoutUrl,
-  SUBSCRIPTION_PLANS,
   type SubscriptionPlan
 } from "../../types/subscription"
 
-type PlanId = "lifetime" | "monthly"
-
-const FEATURE_LABELS: Record<ProFeatureId, TranslationKey> = {
-  prompt_library: "featurePromptLibrary",
-  export: "featureExport",
-  bulk_actions: "featureBulkActions"
-}
-
-const CORE_BENEFITS: TranslationKey[] = [
-  "benefitUnlimitedFolders",
-  "benefitUnlimitedBookmarks",
-  "benefitSync"
-]
-
 const LIMIT_REASONS = new Set(["folder_limit", "subfolder_limit", "bookmark_limit"])
-
-const formatPrice = (plan: SubscriptionPlan) => `$${plan.price.toFixed(2)}`
-
-const findPlan = (id: PlanId) =>
-  SUBSCRIPTION_PLANS.find((plan) => plan.id === id) as SubscriptionPlan
 
 const PaywallModal: React.FC = () => {
   const { onClose, onOpen, data } = useModal()
@@ -72,9 +58,7 @@ const PaywallModal: React.FC = () => {
   })
   const chatCount = useMemo(() => countChatsInFolders(folders), [folders])
 
-  const lifetimePlan = findPlan("lifetime")
-  const monthlyPlan = findPlan("monthly")
-  const selectedPlan = selectedPlanId === "lifetime" ? lifetimePlan : monthlyPlan
+  const selectedPlan = findPlan(selectedPlanId)
 
   // Anonymous users can't start a trial yet: they sign in first and come back.
   const cameForTrial = reason === "trial_offer"
@@ -132,34 +116,11 @@ const PaywallModal: React.FC = () => {
     }
   }
 
-  const buyLabel =
-    selectedPlanId === "lifetime"
-      ? t("buyLifetimeFor", { price: formatPrice(lifetimePlan) })
-      : t("subscribeMonthlyFor", { price: formatPrice(monthlyPlan) })
+  const buyLabel = buyPlanLabel(t, selectedPlanId)
   const continueLabel =
     selectedPlanId === "lifetime"
       ? t("continueWithLifetime")
       : t("continueWithMonthly")
-
-  const planOptions: {
-    id: PlanId
-    plan: SubscriptionPlan
-    name: string
-    subtitle: string
-  }[] = [
-    {
-      id: "lifetime",
-      plan: lifetimePlan,
-      name: t("planLifetime"),
-      subtitle: t("lifetimeSubtitle")
-    },
-    {
-      id: "monthly",
-      plan: monthlyPlan,
-      name: t("planMonthly"),
-      subtitle: t("monthlySubtitle")
-    }
-  ]
 
   return (
     <div
@@ -205,62 +166,12 @@ const PaywallModal: React.FC = () => {
         )}
       </div>
 
-      <div
-        role="radiogroup"
-        aria-label={t("choosePlan")}
-        className="organizer-flex organizer-flex-col organizer-gap-2.5 organizer-px-6 organizer-pt-5">
-        {planOptions.map((option) => {
-          const selected = option.id === selectedPlanId
-          return (
-            <label
-              key={option.id}
-              style={selected ? { backgroundColor: primaryTint(10) } : undefined}
-              className={`organizer-flex organizer-cursor-pointer organizer-items-center organizer-gap-3 organizer-rounded-xl organizer-transition-colors ${
-                selected
-                  ? "organizer-border-2 organizer-border-[var(--color-primary)] organizer-px-[15px] organizer-py-[13px]"
-                  : "organizer-border organizer-border-border-default organizer-px-4 organizer-py-3.5 hover:organizer-bg-bg-surface-hover"
-              }`}>
-              <input
-                type="radio"
-                name="gemfolders-plan"
-                value={option.id}
-                checked={selected}
-                onChange={() => setSelectedPlanId(option.id)}
-                style={
-                  selected
-                    ? {
-                        borderColor: "var(--color-primary)",
-                        backgroundColor: "var(--color-primary)",
-                        boxShadow: "inset 0 0 0 3px var(--bg-background)"
-                      }
-                    : { borderColor: "var(--text-muted)" }
-                }
-                className="organizer-m-0 organizer-h-[18px] organizer-w-[18px] organizer-shrink-0 organizer-cursor-pointer organizer-appearance-none organizer-rounded-full organizer-border-2 organizer-bg-transparent focus-visible:organizer-outline focus-visible:organizer-outline-2 focus-visible:organizer-outline-offset-2 focus-visible:organizer-outline-[var(--color-primary)]"
-              />
-              <span className="organizer-flex organizer-flex-1 organizer-flex-col organizer-gap-0.5 organizer-text-left">
-                <span className="organizer-flex organizer-items-center organizer-gap-2 organizer-text-[15px] organizer-font-semibold">
-                  {option.name}
-                  {option.id === "lifetime" && (
-                    <span className="organizer-rounded-full organizer-bg-[var(--color-primary)] organizer-px-2 organizer-py-[3px] organizer-text-[11px] organizer-font-semibold organizer-leading-none organizer-text-white">
-                      {t("bestValue")}
-                    </span>
-                  )}
-                </span>
-                <span className="organizer-text-xs organizer-text-text-secondary">
-                  {option.subtitle}
-                </span>
-              </span>
-              <span className="organizer-whitespace-nowrap organizer-text-lg organizer-font-bold organizer-tabular-nums">
-                {formatPrice(option.plan)}
-                {option.id === "monthly" && (
-                  <span className="organizer-text-xs organizer-font-medium organizer-text-text-secondary">
-                    {t("perMonth")}
-                  </span>
-                )}
-              </span>
-            </label>
-          )
-        })}
+      <div className="organizer-px-6 organizer-pt-5">
+        <PlanOptions
+          t={t}
+          value={selectedPlanId}
+          onChange={setSelectedPlanId}
+        />
       </div>
 
       <div className="organizer-flex organizer-flex-col organizer-gap-2.5 organizer-px-6 organizer-pt-4">
@@ -297,35 +208,9 @@ const PaywallModal: React.FC = () => {
         )}
       </div>
 
-      <ul className="organizer-mx-6 organizer-mt-5 organizer-flex organizer-flex-col organizer-gap-2.5 organizer-border-t organizer-border-border-default organizer-pt-4">
-        {CORE_BENEFITS.map((key) => (
-          <li
-            key={key}
-            className="organizer-flex organizer-items-center organizer-gap-2 organizer-text-[13px]">
-            <CheckDot />
-            {t(key)}
-          </li>
-        ))}
-        {PRO_UPCOMING_FEATURES.map((feature) => (
-          <li
-            key={feature.id}
-            className="organizer-flex organizer-items-center organizer-gap-2 organizer-text-[13px]">
-            <CheckDot />
-            <span className="organizer-min-w-0 organizer-flex-1 organizer-truncate">
-              {t(FEATURE_LABELS[feature.id])}
-            </span>
-            {feature.status === "new" ? (
-              <span className="organizer-rounded-full organizer-bg-[var(--color-primary)] organizer-px-1.5 organizer-py-[3px] organizer-text-[10px] organizer-font-semibold organizer-leading-none organizer-text-white">
-                {t("badgeNew")}
-              </span>
-            ) : (
-              <span className="organizer-whitespace-nowrap organizer-rounded-full organizer-bg-bg-surface-hover organizer-px-1.5 organizer-py-[3px] organizer-text-[10px] organizer-font-semibold organizer-leading-none organizer-text-text-secondary">
-                {t("badgeComingSoon")}
-              </span>
-            )}
-          </li>
-        ))}
-      </ul>
+      <div className="organizer-px-6 organizer-pt-5">
+        <ProBenefits t={t} features={PRO_UPCOMING_FEATURES} />
+      </div>
 
       <p className="organizer-px-6 organizer-pb-5 organizer-pt-4 organizer-text-center organizer-text-[11px] organizer-text-text-secondary">
         {t("pricesExcludeTax")}

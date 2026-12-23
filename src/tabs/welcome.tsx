@@ -1,19 +1,28 @@
-import { Check, PanelRight } from "lucide-react"
 import React, { useEffect, useMemo, useRef, useState } from "react"
 
-import WelcomePreview, { type PreviewFeature } from "~components/WelcomePreview"
+import {
+  buyPlanLabel,
+  findPlan,
+  PlanOptions,
+  ProBenefits,
+  type PlanId
+} from "~components/modals/PlanOptions"
+import { highlightPro } from "~components/modals/paywallUi"
 import { track } from "~lib/analytics"
+import {
+  ACTIVE_DISCOUNT_CODE,
+  PAYWALL_PRIMARY_PLAN,
+  PRO_UPCOMING_FEATURES
+} from "~lib/featureFlags"
 import { usePageI18n, type TranslationKey } from "~lib/i18n"
 import { TRIAL_DAYS } from "~lib/paywall"
-import { FREE_TIER_LIMITS, NOT_LOGGED_IN_LIMITS } from "~lib/tierLimits"
 import { requestTrial } from "~lib/trialIntent"
-import { SUBSCRIPTION_PLANS } from "~types/subscription"
+import { buildCheckoutUrl } from "~types/subscription"
 
 import "../style.css"
 import "./welcome.css"
 
 const GEMINI_URL = "https://gemini.google.com/app"
-const WEBSITE_URL = "https://www.gemfolders.com"
 
 // Use the icon Plasmo already ships for the manifest instead of bundling
 // another copy of the image into this page.
@@ -29,15 +38,35 @@ const getIconUrl = (): string | undefined => {
   }
 }
 
-const priceOf = (id: string) =>
-  `$${(SUBSCRIPTION_PLANS.find((plan) => plan.id === id)?.price ?? 0).toFixed(2)}`
-
-const FEATURES: { id: PreviewFeature; title: TranslationKey; body: TranslationKey }[] = [
-  { id: "folders", title: "welcomeStep1Title", body: "welcomeStep1Body" },
-  { id: "add", title: "welcomeStep2Title", body: "welcomeStep2Body" },
-  { id: "bookmarks", title: "welcomeStep3Title", body: "welcomeStep3Body" },
-  { id: "prompts", title: "welcomeStep4Title", body: "welcomeStep4Body" }
+// Solid versions of the icons the sidebar tabs use.
+const FEATURES: { title: TranslationKey; body: TranslationKey; icon: React.ReactNode }[] = [
+  {
+    title: "folders",
+    body: "welcomeFoldersBody",
+    icon: (
+      <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
+    )
+  },
+  {
+    title: "bookmarks",
+    body: "welcomeBookmarksBody",
+    icon: <path d="M17 3a2 2 0 0 1 2 2v16l-7-4-7 4V5a2 2 0 0 1 2-2z" />
+  },
+  {
+    title: "prompts",
+    body: "welcomePromptsBody",
+    icon: (
+      <>
+        <rect width="18" height="18" x="3" y="3" rx="3" />
+        <path d="m9.5 14.5 5-5" stroke="var(--welcome-page)" />
+      </>
+    )
+  }
 ]
+
+const AVAILABLE_FEATURES = PRO_UPCOMING_FEATURES.filter(
+  (feature) => feature.status === "new"
+)
 
 const DARK_QUERY = "(prefers-color-scheme: dark)"
 
@@ -54,32 +83,14 @@ const usePageTheme = () => {
 
 const FOCUS =
   "focus-visible:organizer-outline focus-visible:organizer-outline-2 focus-visible:organizer-outline-offset-2 focus-visible:organizer-outline-primary"
-// Both steps fill the same two button slots, so the buttons never move.
-const BUTTON = `organizer-inline-flex organizer-h-12 organizer-w-full organizer-cursor-pointer organizer-items-center organizer-justify-center organizer-rounded-xl organizer-px-4 organizer-text-center organizer-text-[15px] organizer-font-semibold organizer-leading-tight organizer-no-underline organizer-transition-colors sm:organizer-w-[340px] ${FOCUS}`
-const PRIMARY_BUTTON = `${BUTTON} organizer-bg-primary organizer-text-white hover:organizer-bg-primary-hover`
-const SECONDARY_BUTTON = `${BUTTON} organizer-border organizer-border-border-default organizer-bg-bg-card organizer-text-text-primary hover:organizer-bg-bg-surface-hover`
-const PLAN = "organizer-flex organizer-flex-1 organizer-flex-col organizer-justify-center organizer-gap-7 organizer-p-8 lg:organizer-px-14"
-
-const Benefit: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <li className="organizer-flex organizer-items-start organizer-gap-3 organizer-text-[15px] organizer-leading-6 organizer-text-text-primary">
-    <Check
-      size={18}
-      strokeWidth={2.5}
-      aria-hidden="true"
-      className="organizer-mt-[3px] organizer-shrink-0 organizer-text-primary"
-    />
-    <span>{children}</span>
-  </li>
-)
 
 const Welcome = () => {
   const { language, t } = usePageI18n()
   const iconUrl = useMemo(getIconUrl, [])
-  const [step, setStep] = useState<"tour" | "plan">("tour")
-  const [feature, setFeature] = useState<PreviewFeature>("folders")
   const theme = usePageTheme()
+  const [step, setStep] = useState<"intro" | "plan">("intro")
+  const [planId, setPlanId] = useState<PlanId>(PAYWALL_PRIMARY_PLAN)
   const headingRef = useRef<HTMLHeadingElement>(null)
-  const isFirstRender = useRef(true)
 
   useEffect(() => {
     track("welcome_page_viewed")
@@ -91,12 +102,7 @@ const Welcome = () => {
   }, [language, t])
 
   useEffect(() => {
-    if (isFirstRender.current) {
-      isFirstRender.current = false
-      return
-    }
-    globalThis.scrollTo(0, 0)
-    headingRef.current?.focus()
+    if (step === "plan") headingRef.current?.focus()
   }, [step])
 
   const startTrial = async () => {
@@ -107,202 +113,110 @@ const Welcome = () => {
     }
   }
 
-  const steps = [
-    { id: "tour", label: t("welcomeTourStep") },
-    { id: "plan", label: t("choosePlan") }
-  ] as const
+  const buy = () => {
+    track("plan_clicked", { plan: planId })
+    globalThis.open(
+      buildCheckoutUrl(findPlan(planId).checkoutUrl, null, ACTIVE_DISCOUNT_CODE),
+      "_blank"
+    )
+  }
 
   return (
     <main
       data-theme={theme}
-      className="welcome-page organizer-flex organizer-min-h-screen organizer-w-full organizer-flex-col organizer-items-center organizer-px-4 organizer-py-5 organizer-font-sans organizer-text-text-primary lg:organizer-justify-center lg:organizer-px-10">
-      <div aria-hidden="true" className="welcome-background" />
+      className="welcome-page organizer-flex organizer-min-h-screen organizer-w-full organizer-flex-col organizer-items-center organizer-justify-center organizer-px-4 organizer-py-6 organizer-text-text-primary">
+      {step === "intro" ? (
+        <div className="organizer-flex organizer-flex-col organizer-items-center organizer-gap-9 organizer-text-center">
+          <header className="organizer-flex organizer-flex-col organizer-items-center organizer-gap-3.5">
+            {iconUrl && <img src={iconUrl} alt="" width={64} height={64} />}
+            <h1 className="organizer-text-balance organizer-text-4xl organizer-font-bold organizer-tracking-tight">
+              {t("welcomeTitle")}
+            </h1>
+            <p className="organizer-max-w-[480px] organizer-text-[17px] organizer-leading-[26px] organizer-text-[var(--welcome-text)]">
+              {t("welcomeSubtitle")}
+            </p>
+          </header>
 
-      <div className="organizer-relative organizer-flex organizer-w-full organizer-max-w-[1240px] organizer-flex-col organizer-items-center">
-        <nav aria-label={t("welcomeTitle")} className="organizer-flex organizer-h-9 organizer-w-full organizer-items-center organizer-justify-center">
-          {iconUrl && (
-            <img
-              src={iconUrl}
-              alt=""
-              width={36}
-              height={36}
-              className="organizer-absolute organizer-left-0 organizer-top-0 organizer-hidden organizer-h-9 organizer-w-9 md:organizer-block"
-            />
-          )}
-          <ol className="organizer-flex organizer-items-center organizer-gap-3 organizer-text-[13px] organizer-font-semibold">
-            {steps.map((item, index) => {
-              const current = item.id === step
-              return (
-                <li key={item.id} className="organizer-flex organizer-items-center organizer-gap-3">
-                  {index > 0 && (
-                    <span aria-hidden="true" className="organizer-h-px organizer-w-8 organizer-bg-[var(--welcome-text)] organizer-opacity-40" />
-                  )}
-                  <button
-                    type="button"
-                    aria-current={current ? "step" : undefined}
-                    onClick={() => setStep(item.id)}
-                    className={`organizer-flex organizer-items-center organizer-gap-2 organizer-rounded-full ${FOCUS} ${
-                      current ? "organizer-text-text-primary" : "organizer-text-[var(--welcome-text)]"
-                    }`}>
-                    <span
-                      aria-hidden="true"
-                      className={`organizer-flex organizer-h-6 organizer-w-6 organizer-items-center organizer-justify-center organizer-rounded-full organizer-border organizer-text-xs ${
-                        current
-                          ? "organizer-border-primary organizer-bg-primary organizer-text-white"
-                          : "organizer-border-current"
-                      }`}>
-                      {index + 1}
-                    </span>
-                    {item.label}
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-        </nav>
-
-        <header className="organizer-mt-3 organizer-flex organizer-min-h-[126px] organizer-w-full organizer-flex-col organizer-items-center organizer-gap-1 organizer-text-center lg:organizer-h-[68px] lg:organizer-min-h-0">
-          <h1
-            ref={headingRef}
-            tabIndex={-1}
-            className="organizer-text-balance organizer-text-[28px] organizer-font-bold organizer-leading-9 organizer-tracking-tight organizer-outline-none">
-            {step === "tour" ? t("welcomeTitle") : t("welcomePlanTitle")}
-          </h1>
-          <p className="organizer-text-pretty organizer-text-[15px] organizer-leading-6 organizer-text-[var(--welcome-text)]">
-            {step === "tour" ? t("welcomeSubtitle") : t("welcomePlanSubtitle")}
-          </p>
-        </header>
-
-        <section
-          data-welcome-frame
-          className="organizer-mt-4 organizer-w-full organizer-overflow-hidden organizer-rounded-2xl organizer-border organizer-border-border-default organizer-bg-bg-card organizer-shadow-2xl lg:organizer-h-[var(--welcome-frame-height)]">
-          {step === "tour" ? (
-            <div className="organizer-flex organizer-h-full organizer-flex-col lg:organizer-flex-row">
-              <div className="organizer-flex organizer-shrink-0 organizer-flex-col organizer-gap-1 organizer-p-2 lg:organizer-w-[298px]">
-                {FEATURES.map(({ id, title, body }) => {
-                  const active = id === feature
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={() => setFeature(id)}
-                      className={`organizer-relative organizer-flex organizer-flex-1 organizer-flex-col organizer-justify-center organizer-gap-0.5 organizer-rounded-xl organizer-px-4 organizer-py-2 organizer-text-left organizer-transition-colors ${FOCUS} ${
-                        active ? "organizer-bg-bg-hover" : "hover:organizer-bg-bg-input"
-                      }`}>
-                      {active && (
-                        <span aria-hidden="true" className="organizer-absolute organizer-inset-y-4 organizer-left-0 organizer-w-1 organizer-rounded-full organizer-bg-primary" />
-                      )}
-                      <span className="organizer-text-[15px] organizer-font-semibold organizer-leading-6">
-                        {t(title)}
-                      </span>
-                      <span className="organizer-text-[13px] organizer-leading-[18px] organizer-text-[var(--welcome-text)]">
-                        {t(body)}
-                      </span>
-                    </button>
-                  )
-                })}
-              </div>
-              <div className="organizer-relative organizer-h-[var(--welcome-frame-height)] organizer-min-w-0 organizer-shrink-0 organizer-overflow-hidden lg:organizer-flex-1 organizer-border-t organizer-border-border-default lg:organizer-h-full lg:organizer-border-l lg:organizer-border-t-0">
-                <WelcomePreview feature={feature} language={language} />
-              </div>
-            </div>
-          ) : (
-            <div className="organizer-flex organizer-h-full organizer-flex-col md:organizer-flex-row">
-              <div className={PLAN}>
-                <div>
-                  <h2 className="organizer-text-lg organizer-font-semibold">{t("free")}</h2>
-                  <p className="organizer-mt-1 organizer-text-4xl organizer-font-bold organizer-tabular-nums">$0</p>
-                  <p className="organizer-mt-1 organizer-text-sm organizer-text-[var(--welcome-text)]">
-                    {t("welcomeTrialLater")}
-                  </p>
-                </div>
-                <ul className="organizer-flex organizer-flex-col organizer-gap-3 md:organizer-min-h-[156px]">
-                  <Benefit>
-                    {t("welcomeFreeLimits", {
-                      folders: NOT_LOGGED_IN_LIMITS.maxFolders,
-                      bookmarks: NOT_LOGGED_IN_LIMITS.maxBookmarks
-                    })}
-                  </Benefit>
-                  <Benefit>
-                    {t("welcomeFreeSignIn", {
-                      folders: FREE_TIER_LIMITS.maxFolders,
-                      bookmarks: FREE_TIER_LIMITS.maxBookmarks
-                    })}
-                  </Benefit>
-                  <Benefit>{t("welcomeFreePrompts", { count: FREE_TIER_LIMITS.maxPrompts })}</Benefit>
-                </ul>
-              </div>
-
-              <div
-                className={`${PLAN} organizer-border-t organizer-border-border-default md:organizer-border-l md:organizer-border-t-0`}
-                style={{ background: "color-mix(in srgb, var(--color-primary) 9%, transparent)" }}>
-                <div>
-                  <h2 className="organizer-text-lg organizer-font-semibold">{t("paywallTitle")}</h2>
-                  <p className="organizer-mt-1 organizer-text-4xl organizer-font-bold organizer-tabular-nums">
-                    {priceOf("lifetime")}
-                  </p>
-                  <p className="organizer-mt-1 organizer-text-sm organizer-text-[var(--welcome-text)]">
-                    {t("welcomeProPrice", { price: priceOf("monthly") })}
-                  </p>
-                </div>
-                <ul className="organizer-flex organizer-flex-col organizer-gap-3 md:organizer-min-h-[156px]">
-                  <Benefit>{t("benefitUnlimitedFolders")}</Benefit>
-                  <Benefit>{t("benefitUnlimitedBookmarks")}</Benefit>
-                  <Benefit>{t("welcomeProPrompts")}</Benefit>
-                  <Benefit>{t("featureBulkActions")}</Benefit>
-                </ul>
-              </div>
-            </div>
-          )}
-        </section>
-
-        <footer className="organizer-mt-5 organizer-flex organizer-w-full organizer-flex-col organizer-items-center">
-          <div className="organizer-flex organizer-w-full organizer-flex-col-reverse organizer-items-center organizer-justify-center organizer-gap-3 sm:organizer-flex-row">
-            {step === "tour" ? (
-              <>
-                <a key="demo" href={WEBSITE_URL} target="_blank" rel="noopener noreferrer" className={SECONDARY_BUTTON}>
-                  {t("welcomeVisitWebsite")}
-                </a>
-                <button key="continue" type="button" data-welcome-primary className={PRIMARY_BUTTON} onClick={() => setStep("plan")}>
-                  {t("welcomeContinue")}
-                </button>
-              </>
-            ) : (
-              <>
-                <a key="free" href={GEMINI_URL} className={SECONDARY_BUTTON}>
-                  {t("welcomeContinueFree")}
-                </a>
-                <button key="trial" type="button" data-welcome-primary className={PRIMARY_BUTTON} onClick={() => void startTrial()}>
-                  {t("startFreeTrial", { days: TRIAL_DAYS })}
-                </button>
-              </>
-            )}
-          </div>
-          <div className="organizer-mt-3 organizer-flex organizer-min-h-9 organizer-items-center organizer-justify-center organizer-gap-3 organizer-text-sm organizer-text-[var(--welcome-text)]">
-            {step === "tour" ? (
-              <>
-                <span
+          <ul className="organizer-flex organizer-flex-col organizer-justify-center organizer-gap-6 sm:organizer-flex-row">
+            {FEATURES.map(({ title, body, icon }) => (
+              <li
+                key={title}
+                className="organizer-flex organizer-w-[208px] organizer-flex-col organizer-items-center organizer-gap-1">
+                <svg
                   aria-hidden="true"
-                  className="organizer-flex organizer-h-9 organizer-w-9 organizer-shrink-0 organizer-items-center organizer-justify-center organizer-rounded-full organizer-border-2 organizer-border-primary organizer-text-text-primary">
-                  <PanelRight size={16} />
+                  width={32}
+                  height={32}
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  strokeWidth={2}
+                  strokeLinecap="round"
+                  className="organizer-mb-1 organizer-text-primary">
+                  {icon}
+                </svg>
+                <span className="organizer-text-base organizer-font-semibold">
+                  {t(title)}
                 </span>
-                {t("welcomeWhereToFind")}
-              </>
-            ) : (
-              <>
-                <span>{t("trialNoCharge")}</span>
-                <button
-                  type="button"
-                  className={`organizer-cursor-pointer organizer-rounded organizer-font-semibold organizer-text-text-primary organizer-underline organizer-underline-offset-4 ${FOCUS}`}
-                  onClick={() => setStep("tour")}>
-                  {t("welcomeBack")}
-                </button>
-              </>
-            )}
-          </div>
-        </footer>
-      </div>
+                <span className="organizer-text-pretty organizer-text-sm organizer-text-[var(--welcome-text)]">
+                  {t(body)}
+                </span>
+              </li>
+            ))}
+          </ul>
+
+          <button
+            type="button"
+            data-welcome-primary
+            onClick={() => setStep("plan")}
+            className={`organizer-min-h-[52px] organizer-rounded-full organizer-bg-primary organizer-px-8 organizer-text-base organizer-font-semibold organizer-text-white organizer-transition-colors hover:organizer-bg-primary-hover ${FOCUS}`}>
+            {t("welcomeContinue")}
+          </button>
+        </div>
+      ) : (
+        <div className="organizer-flex organizer-w-full organizer-flex-col organizer-items-center organizer-gap-2">
+          <section
+            aria-labelledby="welcome-plan-title"
+            data-welcome-card
+            className="organizer-w-full organizer-max-w-[440px] organizer-rounded-2xl organizer-border organizer-border-border-default organizer-bg-bg-background organizer-p-6 organizer-shadow-xl">
+            <h1
+              id="welcome-plan-title"
+              ref={headingRef}
+              tabIndex={-1}
+              className="organizer-mb-5 organizer-text-balance organizer-text-center organizer-text-xl organizer-font-bold organizer-tracking-tight organizer-outline-none">
+              {highlightPro(t("paywallHeadlineTrial", { days: TRIAL_DAYS }))}
+            </h1>
+            <PlanOptions t={t} value={planId} onChange={setPlanId} />
+            <div className="organizer-mb-[18px] organizer-mt-4 organizer-flex organizer-flex-col organizer-gap-2.5">
+              <button
+                type="button"
+                data-welcome-primary
+                onClick={() => void startTrial()}
+                className={`organizer-min-h-[46px] organizer-rounded-xl organizer-bg-primary organizer-px-4 organizer-text-[15px] organizer-font-semibold organizer-text-white organizer-transition-colors hover:organizer-bg-primary-hover ${FOCUS}`}>
+                {t("startFreeTrial", { days: TRIAL_DAYS })}
+              </button>
+              <button
+                type="button"
+                data-welcome-buy
+                onClick={buy}
+                className={`organizer-min-h-11 organizer-rounded-xl organizer-border organizer-border-border-default organizer-bg-transparent organizer-px-4 organizer-text-sm organizer-font-semibold organizer-transition-colors hover:organizer-bg-bg-surface-hover ${FOCUS}`}>
+                {buyPlanLabel(t, planId)}
+              </button>
+              <p className="organizer-text-center organizer-text-xs organizer-text-text-secondary">
+                {t("trialNoCharge")}
+              </p>
+            </div>
+            <ProBenefits t={t} features={AVAILABLE_FEATURES} />
+            <p className="organizer-mt-4 organizer-text-center organizer-text-[11px] organizer-text-text-secondary">
+              {t("pricesExcludeTax")}
+            </p>
+          </section>
+          <a
+            href={GEMINI_URL}
+            data-welcome-free
+            className={`organizer-flex organizer-min-h-11 organizer-items-center organizer-rounded-full organizer-px-4 organizer-text-sm organizer-font-semibold organizer-text-[var(--welcome-text)] organizer-underline organizer-underline-offset-4 hover:organizer-text-text-primary ${FOCUS}`}>
+            {t("welcomeContinueFree")}
+          </a>
+        </div>
+      )}
     </main>
   )
 }
